@@ -1,0 +1,7 @@
+{
+  "appId": "com.pvd.globble",
+  "appName": "Globble",
+  "webDir": "www",
+  "backgroundColor": "#ffb27a",
+  "ios": { "contentInset": "never", "scrollEnabled": false }
+}

@@ -8,6 +8,10 @@
 - Reclame is nu alleen een herkenbare testversie. Nooit reclame tijdens het spelen, alleen vrijwillig voor een beloning.
 - Zet geen sleutels of wachtwoorden in de repo.
 
+## App
+- `ios/` is een Capacitor-project (`com.pvd.globble`). Wijzig het spel in `www/`, nooit in `ios/App/App/public`.
+- iOS-builds in GitHub Actions kosten macOS-minuten: niet starten zonder toestemming van Pim.
+
 ## Bestanden
 - `www/modellen.js`: alle 3D-modellen, opgebouwd uit simpele vormen.
 - `www/landen.js`: per land de kleuren, voorwerpen, huizen en het beroemde bouwwerk.

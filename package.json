@@ -7,7 +7,18 @@
     "start": "npx --yes http-server www -c-1",
     "test": "node test/schermen.js",
     "check": "node test/meet-tijden.js --check",
-    "tijden": "node test/meet-tijden.js"
+    "tijden": "node test/meet-tijden.js",
+    "ios": "cap sync ios"
   },
-  "devDependencies": { "playwright": "^1.50.0" }
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "playwright": "^1.50.0"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1"
+  },
+  "engines": {
+    "node": ">=24"
+  }
 }

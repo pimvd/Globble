@@ -14,3 +14,12 @@ Nodig: Node en Playwright (`npm install`, daarna `npx playwright install chromiu
 
 ## Meegeleverd
 three.js r128 (MIT), Nunito en Titan One (SIL Open Font License). De licenties staan naast de bestanden.
+
+## iPhone-app
+De app is een Capacitor-schil om `www/`. Nodig: een Mac met Xcode en Node 24.
+
+1. `npm install`
+2. `npm run ios` (kopieert het spel naar de app; herhaal dit na elke wijziging in `www/`)
+3. `npx cap open ios` en druk in Xcode op Run
+
+De workflow **Build** in GitHub Actions bouwt de app ook, maar alleen als je hem zelf start.

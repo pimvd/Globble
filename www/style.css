@@ -1,0 +1,75 @@
+@font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:900;font-display:swap;src:url(fonts/nunito-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Titan One";font-display:swap;src:url(fonts/titan-one-latin-400-normal.woff2) format("woff2")}
+:root{color-scheme:light;--blue:#17357a;--orange:#ff6a13;--cream:#fff8ea;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;background:#ffb27a;color:var(--blue);font:700 17px/1.4 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+[hidden]{display:none!important}
+button{font:900 17px/1.1 Nunito,system-ui,sans-serif;color:var(--blue);background:var(--cream);border:0;border-radius:14px;min-width:48px;min-height:48px;padding:0 14px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{cursor:default}
+svg{display:block}
+h1,h2{font:400 40px/1.05 "Titan One",Nunito,sans-serif;margin:0}
+.munt{display:inline-block;width:.95em;height:.95em;border-radius:50%;background:#ffc21f;box-shadow:inset 0 0 0 .16em #d98f00;margin-right:.3em;vertical-align:-.1em}
+#laad{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+/* spelen */
+#hud{position:absolute;inset:0;pointer-events:none;padding:calc(12px + var(--t)) 12px 12px}
+#hud.ijs{box-shadow:inset 0 0 0 7px #8fdcff}
+#hud button{pointer-events:auto}
+#top{display:flex;gap:8px;max-width:620px;margin:auto}
+#top button{padding:0;flex:none}#top svg{width:24px;height:24px;margin:auto}
+#grow{flex:1;background:var(--cream);border-radius:14px;padding:7px 12px 9px}
+#grow p{display:flex;justify-content:space-between;gap:8px;margin:0 0 5px;font-size:15px;line-height:1.2;font-weight:900}
+#time{font-variant-numeric:tabular-nums;font-size:18px;line-height:18px}#time.laag{color:#c4161c}
+#bar{height:12px;border-radius:6px;background:#d8d3c6;overflow:hidden}
+#bar i{display:block;height:100%;background:var(--orange);transform-origin:0 0;transform:scaleX(0)}
+#goals{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;list-style:none;padding:0;margin:8px auto 0;max-width:620px}
+#goals li{padding:4px 12px;border-radius:10px;background:var(--blue);color:#fff;font-size:15px}
+#goals li.ok{background:var(--orange);color:#1c0d02}#goals li.ok::after{content:" ✓"}
+#krachten{position:absolute;left:0;right:0;bottom:calc(16px + var(--b));display:flex;justify-content:center;gap:14px}
+#krachten button{position:relative;width:62px;height:62px;border-radius:50%;padding:0;box-shadow:0 3px 0 #17357a55}
+#krachten button:disabled{background:#e4dfd2;color:#6a7694}#krachten button.aan{background:#ffd34d;color:var(--blue)}
+#krachten svg{width:30px;height:30px;margin:auto}
+#krachten b{position:absolute;right:-5px;top:-5px;min-width:25px;height:25px;line-height:25px;border-radius:13px;background:var(--blue);color:#fff;font-size:14px;padding:0 5px}
+#say{position:absolute;left:12px;right:12px;top:26%;pointer-events:none;text-align:center;font:400 clamp(32px,9vw,52px)/1.05 "Titan One",Nunito,sans-serif;color:#fff;text-shadow:0 3px 0 var(--blue),0 0 14px var(--blue);opacity:0;transition:opacity .25s}#say.on{opacity:1}
+#wijs{position:absolute;left:0;top:0;display:flex;align-items:center;gap:7px;background:var(--blue);color:#fff;border-radius:18px;padding:5px 12px;font-size:14px;white-space:nowrap;max-width:190px}
+#w-naam{overflow:hidden;text-overflow:ellipsis}#arr{flex:none;width:16px;height:16px;background:#ffd34d;clip-path:polygon(0 10%,100% 50%,0 90%,25% 50%)}
+/* kaarten onderin */
+.card{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:var(--cream);padding:22px max(20px,5vw) calc(20px + var(--b));text-align:center;border-radius:26px 26px 0 0}
+.card>*{max-width:440px;margin-inline:auto}.card h2{font-size:clamp(30px,8.5vw,40px)}.card p{margin-block:8px 14px}
+.go{display:block;width:100%;min-height:58px;font-size:20px;background:var(--orange);color:#1c0d02}
+.rij{display:flex;gap:10px;margin-top:10px}.rij button{flex:1;background:#e6eaf6}
+.wens{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;list-style:none;padding:0;margin-block:12px}
+.wens li{background:var(--blue);color:#fff;border-radius:11px;padding:5px 13px}
+.kracht{display:flex;width:100%;align-items:center;gap:12px;background:#e6eaf6;text-align:left;margin-bottom:8px;min-height:54px}
+.kracht span{flex:1}.kracht svg,#s-l svg{width:28px;height:28px;flex:none}.kracht[aria-pressed=true]{background:#ffd34d}.kracht[aria-pressed=true] b{font-size:0}.kracht[aria-pressed=true] b::after{content:"Aan";font-size:17px}
+#p-k{margin-bottom:14px}
+.ster{display:inline-flex;gap:1px}.ster svg{width:1em;height:1em;fill:#d2ccbd;stroke:#8a7f66;stroke-width:1.5}.ster svg.v{fill:#ffc21f;stroke:#a86a00}
+#w-s{font-size:58px;line-height:1;margin-top:10px}
+.blok{background:#e6eaf6;border-radius:16px;padding:12px;margin-bottom:12px}.blok p{margin:0 0 8px}.blok .rij{margin:0}.blok .rij button{background:#fff}.blok button:disabled{color:#6a7694;background:#e4dfd2}
+#w-a{width:100%;background:#ffd34d;margin-bottom:10px}
+#s-l{list-style:none;padding:0;margin-block:12px;text-align:left}
+#s-l li{display:flex;align-items:center;gap:12px;padding:8px 0}#s-l div{flex:1;line-height:1.25}#s-l b,#s-l span{display:block}#s-l span{font-size:15px}
+#s-l button{background:#ffd34d;min-width:78px}#s-l button:disabled{background:#e4dfd2;color:#6a7694}
+#ad{position:absolute;inset:0;background:var(--blue);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:28px;text-align:center;z-index:5}#ad p{margin:0;max-width:340px}#ad button:disabled{background:#8fa0cc}
+/* wereldkaart */
+#kaart{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#balk{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(8px + var(--t)) 16px 8px;background:var(--blue);color:#fff}
+#balk h1{font-size:28px;flex:1}#balk button{min-height:44px}
+#landen section{overflow:hidden}
+#landen header{max-width:520px;margin:auto;display:flex;align-items:center;padding:20px 20px 0;min-height:210px}
+#landen header div{flex:1}#landen h2{font-size:clamp(30px,8.6vw,44px);overflow-wrap:normal}#landen header p{margin:6px 0 0}
+#landen img{width:min(46%,210px);aspect-ratio:1;flex:none}
+.pad{position:relative;height:784px;max-width:520px;margin:auto}
+.pad>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.pad path{fill:none;stroke:var(--cream);stroke-width:16;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.knoop{position:absolute;width:60px;height:60px;min-width:0;margin:-30px;padding:0;border-radius:50%;font:400 24px/1 "Titan One",Nunito,sans-serif;background:var(--orange);color:#1c0d02;border:4px solid var(--cream);box-shadow:0 4px 0 #17357a66}
+.knoop.eind{width:76px;height:76px;margin:-38px;font-size:30px}
+.knoop:disabled{background:#cfc8b8;color:#5f5a4e}
+.knoop.nu{background:var(--blue);color:#fff;box-shadow:0 0 0 6px #ffd34d}
+.knoop .ster{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:19px}
+.dicht img{opacity:.55}
+#voet{background:var(--blue);color:#fff;padding:20px 20px calc(24px + var(--b))}#voet label{display:flex;gap:12px;align-items:center;max-width:480px;margin:auto;min-height:44px}#voet input{width:24px;height:24px;flex:none;accent-color:var(--orange)}
+@media(min-width:700px){.card{left:50%;right:auto;width:520px;transform:translateX(-50%);bottom:24px;border-radius:26px;padding-bottom:24px}}
+@media(prefers-reduced-motion:reduce){#say{transition:none}}

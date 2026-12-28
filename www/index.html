@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Globble</title>
+<meta name="claude:search" content="Globble is een 3D-spel waarin je een groeiend gat door steden over de hele wereld sleept. Je speelt levels op een kronkelende wereldkaart, van Nederland tot Amerika, verzamelt voorwerpen binnen de tijd, verdient sterren en munten, gebruikt power-ups en slokt beroemde bouwwerken op. Hole game, casual levels, saga map.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="style.css"></head><body>
+<canvas id="c" aria-label="Speelveld: een stad van bovenaf"></canvas>
+<div id="laad">Globble wordt geladen…</div>
+<div id="hud" hidden>
+ <div id="top"><div id="grow"><p><span id="phase"></span><span id="time"></span></p><div id="bar"><i id="fill"></i></div></div>
+  <button id="snd" aria-label="Geluid" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M17 8.5q3 3.5 0 7"/></svg></button>
+  <button id="pau" aria-label="Pauze"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button></div>
+ <ul id="goals"></ul>
+ <div id="wijs" hidden><i id="arr"></i><span id="w-naam"></span></div>
+ <div id="krachten"></div>
+</div>
+<div id="say" role="status"></div>
+<main id="kaart" hidden><div id="balk"><h1>Globble</h1><span id="munten"></span><button id="winkel">Winkel</button></div><div id="landen"></div>
+ <div id="voet"><label><input type="checkbox" id="test"><span>Testmodus: alle landen en levels open</span></label></div></main>
+<section class="card" id="pre" hidden><h2 id="p-t"></h2><ul class="wens" id="p-g"></ul><p id="p-s"></p><div id="p-k"></div><button class="go" id="p-go">Spelen</button><div class="rij"><button data-kaart>Terug naar de kaart</button></div></section>
+<section class="card" id="paused" hidden><h2>Pauze</h2><p>De klok staat stil.</p><button class="go" id="res">Verder spelen</button><div class="rij"><button data-opnieuw>Opnieuw</button><button data-kaart>Kaart</button></div></section>
+<section class="card" id="win" hidden><h2 id="w-t"></h2><div id="w-s"></div><p id="w-p"></p><button id="w-a">Verdubbel je munten met testreclame</button><button class="go" id="w-n">Volgende level</button><div class="rij"><button data-opnieuw>Opnieuw</button><button data-kaart>Kaart</button></div></section>
+<section class="card" id="lose" hidden><h2>Tijd op!</h2><ul class="wens" id="l-g"></ul><div class="blok" id="l-x"><p>Nog 20 seconden doorspelen?</p><div class="rij"><button id="l-k"></button><button id="l-a">Testreclame kijken</button></div></div><button class="go" data-opnieuw>Opnieuw proberen</button><div class="rij"><button data-kaart>Kaart</button></div></section>
+<section class="card" id="shop" hidden><h2>Winkel</h2><p>Je hebt <span id="s-m"></span> munten</p><ul id="s-l"></ul><div class="blok"><p>Meer munten nodig?</p><div class="rij"><button id="s-a">Testreclame kijken: 40 munten</button></div></div><button class="go" id="s-x">Klaar</button></section>
+<div id="ad" role="dialog" aria-label="Testreclame" hidden><h2>Testreclame</h2><p>Dit is geen echte advertentie. In de app en op de website komt hier later een filmpje.</p><button id="adx"></button></div>
+<script src="lib/three.min.js"></script>
+<script src="modellen.js"></script><script src="landen.js"></script><script src="tijden.js"></script><script src="levels.js"></script><script src="spel.js"></script>
+</body></html>

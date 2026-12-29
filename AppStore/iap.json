@@ -1,0 +1,32 @@
+{
+  "base_territory": "NLD",
+  "products": [
+    {
+      "key": "klein",
+      "product_id": "com.pvd.globble.munten.klein",
+      "reference_name": "500 coins",
+      "type": "CONSUMABLE",
+      "base_price": "1.99",
+      "review_note": "Consumable coins for power-ups in the game. Open the shop with the button at the top right of the world map. Coins can also be earned by playing.",
+      "review_screenshot": "iap/winkel.png"
+    },
+    {
+      "key": "midden",
+      "product_id": "com.pvd.globble.munten.midden",
+      "reference_name": "1500 coins",
+      "type": "CONSUMABLE",
+      "base_price": "4.99",
+      "review_note": "Consumable coins for power-ups in the game. Open the shop with the button at the top right of the world map. Coins can also be earned by playing.",
+      "review_screenshot": "iap/winkel.png"
+    },
+    {
+      "key": "groot",
+      "product_id": "com.pvd.globble.munten.groot",
+      "reference_name": "4000 coins",
+      "type": "CONSUMABLE",
+      "base_price": "9.99",
+      "review_note": "Consumable coins for power-ups in the game. Open the shop with the button at the top right of the world map. Coins can also be earned by playing.",
+      "review_screenshot": "iap/winkel.png"
+    }
+  ]
+}

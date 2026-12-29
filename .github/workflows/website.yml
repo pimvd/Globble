@@ -1,0 +1,37 @@
+# Zet het spel (www/) met de privacy- en supportpagina op https://vandijkcloud.nl/globble/ via FTP.
+# Alleen handmatig. Secrets: FTP_HOST, FTP_USERNAME, FTP_PASSWORD; variabele FTP_DIR = de map achter dat adres.
+# FTP_DIR is verplicht, zodat het spel nooit per ongeluk over een andere site heen gaat.
+name: Website
+on:
+  workflow_dispatch:
+concurrency:
+  group: website
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check the settings
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_DIR: ${{ vars.FTP_DIR }}
+        run: |
+          if [ -z "$FTP_HOST" ] || [ -z "$FTP_DIR" ]; then
+            echo "::error::Missing FTP_HOST, FTP_USERNAME, FTP_PASSWORD (secrets) or FTP_DIR (variable). See RELEASE.md."
+            exit 1
+          fi
+      - name: Assemble the site
+        run: |
+          mkdir site
+          cp -R www/. site/
+          cp website/*.html site/
+      - name: Upload to FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./site/
+          server-dir: ${{ vars.FTP_DIR }}

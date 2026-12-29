@@ -1,6 +1,6 @@
 // Loopt alle schermen langs: spelen, winnen, verliezen, power-ups, winkel, testreclame en opslaan. Gebruik: npm test
 const {chromium}=require('playwright'),path=require('path');
-const open=async(vp,save,f)=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});try{const p=await b.newPage({viewport:vp}),fout=[];p.setDefaultTimeout(30000);p.on('pageerror',e=>fout.push(e.message));p.on('console',m=>m.type()==='error'&&fout.push(m.text()));
+const open=async(vp,save,f)=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});try{const p=await b.newPage({viewport:vp}),fout=[];p.setDefaultTimeout(30000);p.on('pageerror',e=>fout.push(e.message));p.on('console',m=>m.type()==='error'&&fout.push(m.text()));
  await p.goto('file://'+path.join(__dirname,'../www/index.html'));await p.waitForFunction(()=>self.slokop);await f(p);A.deepEqual(fout,[])}finally{await b.close()}};
 const A=require('assert');
 open({width:390,height:844},null,async p=>{ // schermen en regels
@@ -19,6 +19,7 @@ if(await m()==='play'){await p.click('#pau');A.equal(await m(),'pause');await p.
 await p.click('#p-go');await p.evaluate(()=>slokop.zet(.05));await p.waitForTimeout(700);A.equal(await m(),'lose');
 const mu=(await sv()).munten;await p.click('#l-k');A.equal(await m(),'play');A.equal((await sv()).munten,mu-30);await p.evaluate(()=>slokop.zet(.05));await p.waitForTimeout(600);A(await p.isHidden('#l-x'));
 await p.click('#lose [data-kaart]');A.equal(await p.locator('.knoop:not([disabled])').count(),2);
+A.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.knoop .ster .v path')).stroke),'rgb(168, 106, 0)','sterren op de kaart');
 await p.click('#winkel');const q=(await sv()).munten;await p.locator('#s-l button:not([disabled])').first().click();A((await sv()).munten<q);await p.click('#s-x');
 await p.reload();await p.waitForFunction(()=>self.slokop);A.equal(await p.locator('.knoop:not([disabled])').count(),2);
 await p.evaluate(()=>document.getElementById('test').click());A.equal(await p.locator('.knoop:not([disabled])').count(),190);

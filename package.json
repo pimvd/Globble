@@ -5,7 +5,7 @@
   "description": "Een groeiend gat op wereldreis",
   "scripts": {
     "start": "npx --yes http-server www -c-1",
-    "test": "node test/schermen.js",
+    "test": "node test/schermen.js && node test/app.js",
     "check": "node test/meet-tijden.js --check",
     "tijden": "node test/meet-tijden.js",
     "ios": "cap sync ios"

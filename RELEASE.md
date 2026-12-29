@@ -1,0 +1,28 @@
+# Globble uitbrengen
+
+Drie workflows onder **Actions**, allemaal met de hand te starten:
+
+| Workflow | Doet | Heeft nodig |
+| --- | --- | --- |
+| **Build** | Bouwt de app voor de simulator | niets |
+| **Release to TestFlight** | Archiveert, ondertekent en uploadt; zet desgewenst winkelteksten, screenshots en muntpakketten klaar | `ASC_*` |
+| **Website** | Zet spel, privacy- en supportpagina op `vandijkcloud.nl/globble/` | `FTP_*` |
+
+Indienen bij Apple blijft handwerk.
+
+## Eenmalig: voor TestFlight
+1. **App aanmaken** in App Store Connect: iOS, naam *Globble*, taal English (U.S.), bundle-ID `com.pvd.globble`, SKU `globble`. Staat de bundle-ID er nog niet, maak hem dan eerst aan in de developer portal, met In-App Purchase aan.
+2. **Secrets** in GitHub (Settings → Secrets and variables → Actions): `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`. Dezelfde sleutel als bij Burrow werkt; hij moet de rol Admin hebben.
+3. Start **Release to TestFlight** met alleen `upload_build` aan. Deze build toont testadvertenties en de testmodus.
+
+## Voor de App Store
+1. **AdMob:** maak een account, een iOS-app en een advertentieblok *Rewarded*. Vervang in `ios/App/App/Info.plist` de waarden van `GADApplicationIdentifier` en `GlobbleRewardedAdUnit`. Zet daar ook de volledige lijst `SKAdNetworkItems` van Google in. Met eigen ID's verdwijnt de testmodus vanzelf. Klik nooit op je eigen echte advertenties.
+2. **Toestemming:** maak in AdMob onder *Privacy & messaging* het Europese toestemmingsbericht aan. Zonder dat bericht krijgen Europese spelers geen filmpjes.
+3. **app-ads.txt:** zet de regel die AdMob geeft op `https://vandijkcloud.nl/app-ads.txt`.
+4. **Munten:** de overeenkomst voor betaalde apps moet actief zijn. Start daarna de release-workflow met `push_iap`. Koppel de drie pakketten bij de eerste inzending aan de versie. Prijzen en teksten staan in `AppStore/iap.json` en `AppStore/iap/`.
+5. **Winkelteksten:** vul eerst de App Review-contactgegevens in, anders loopt fastlane vast. Start daarna met `push_metadata`.
+6. **Website:** secrets `FTP_HOST`, `FTP_USERNAME`, `FTP_PASSWORD` en variabele `FTP_DIR` (bijvoorbeeld `/globble/`). Zonder werkende privacypagina keurt Apple de app af.
+7. **Met de hand in App Store Connect:** categorie-onderdelen, leeftijdsvragenlijst en App Privacy. Volg voor App Privacy de opgave van Google voor de AdMob-SDK; "Data Not Collected" klopt niet. Kies niet de categorie *Kids*: daar gelden strenge regels voor reclame.
+
+## Versie verhogen
+Pas `MARKETING_VERSION` (twee keer) aan in `ios/App/App.xcodeproj/project.pbxproj`. Het buildnummer is het aantal commits.

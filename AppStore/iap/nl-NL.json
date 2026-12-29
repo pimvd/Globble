@@ -1,0 +1,14 @@
+{
+  "klein": {
+    "name": "500 munten",
+    "description": "Munten voor power-ups in het spel"
+  },
+  "midden": {
+    "name": "1500 munten",
+    "description": "Munten voor power-ups in het spel"
+  },
+  "groot": {
+    "name": "4000 munten",
+    "description": "Munten voor power-ups in het spel"
+  }
+}

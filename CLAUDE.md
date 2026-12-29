@@ -5,22 +5,26 @@
 ## Afspraken
 - Werk rechtstreeks op `master`, zonder pull requests, tot Pim zegt dat PR's nodig zijn.
 - Geen bouwstap: `www/` is het hele spel en werkt offline, als website en later in de app.
-- Reclame is nu alleen een herkenbare testversie. Nooit reclame tijdens het spelen, alleen vrijwillig voor een beloning.
+- In de app komen filmpjes van AdMob (nu met test-ID's), op de website is het een herkenbare testreclame. Nooit reclame tijdens het spelen, alleen vrijwillig voor een beloning.
 - Zet geen sleutels of wachtwoorden in de repo.
 
 ## App
 - `ios/` is een Capacitor-project (`com.pvd.globble`). Wijzig het spel in `www/`, nooit in `ios/App/App/public`.
-- iOS-builds in GitHub Actions kosten macOS-minuten: niet starten zonder toestemming van Pim.
+- `native/` is onze eigen koppeling met AdMob, StoreKit en opslag; `www/app.js` is de spelkant daarvan. Gekochte munten altijd eerst bewaren, dan pas afronden.
+- De workflow Build mag je starten (publieke repo). Release en Website alleen als Pim erom vraagt. Zie `RELEASE.md`.
 
 ## Bestanden
 - `www/modellen.js`: alle 3D-modellen, opgebouwd uit simpele vormen.
 - `www/landen.js`: per land de kleuren, voorwerpen, huizen en het beroemde bouwwerk.
 - `www/levels.js`: soorten levels en de tijdslimiet.
 - `www/tijden.js`: gegenereerd, niet met de hand aanpassen.
+- `www/taal.js`: Engelse vertaling. Elke tekst loopt via `t('Nederlandse tekst')`.
 - `www/spel.js`: stad bouwen, spelregels, schermen, winkel en beeld.
 
 ## Regels bij aanpassen
 - `need` in `SOORT` bepaalt hoe groot het gat moet zijn; modellen worden daar automatisch net onder geschaald.
 - Levels of landen veranderd? Draai `npm run tijden`, daarna `npm run check` en `npm test`.
 - Bewaarde voortgang staat onder `slokop.save` (de oude werktitel). Verander die sleutel en de landnamen erin niet zonder omzetting.
+- Muntpakketten staan in `www/app.js` en `AppStore/iap.json`; `scripts/validate_metadata.py` controleert dat ze gelijk zijn.
+- Beeld veranderd? Maak nieuwe screenshots: `node test/screenshots.js <nl|en> <iphone|ipad>`.
 - Voeg nieuwe landen achteraan toe, zodat de volgorde van vrijspelen gelijk blijft.

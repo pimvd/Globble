@@ -1,0 +1,16 @@
+{
+  "bundle_id": "com.pvd.globble",
+  "sku": "globble",
+  "primary_locale": "en-US",
+  "primary_category": "GAMES",
+  "secondary_category": "",
+  "copyright": "2026 Pim van Dijk",
+  "price_tier": 0,
+  "privacy_url": "https://vandijkcloud.nl/globble/privacy.html",
+  "support_url": "https://vandijkcloud.nl/globble/support.html",
+  "marketing_url": "",
+  "locales": [
+    "en-US",
+    "nl-NL"
+  ]
+}

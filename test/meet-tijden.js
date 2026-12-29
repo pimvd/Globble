@@ -1,6 +1,6 @@
 // Speelt elk level automatisch en schrijft tijden.js. Gebruik: npm run tijden, of npm run check om alleen te controleren.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),dir=path.join(__dirname,'../www'),WORKERS=4,check=process.argv.includes('--check');
-(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const run=async w=>{const p=await b.newPage({viewport:{width:200,height:300}});p.on('pageerror',e=>console.log('ERR',e.message));
  await p.addInitScript(()=>{localStorage.setItem('slokop.save','{"test":true}');self.requestAnimationFrame=()=>0});
  await p.goto('file://'+dir+'/index.html');await p.waitForFunction(()=>self.slokop);

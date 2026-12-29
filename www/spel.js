@@ -130,9 +130,13 @@ const bouwStad=L=>{
 
 /* ---- Het gat ---- */
 const wallG=new T.CylinderGeometry(1,.86,1,48,6,true).translate(0,-.5,0);
-{const p=wallG.attributes.position,c=[],a=new T.Color('#8a5a3c'),b=new T.Color('#120b1f'),q=new T.Color();for(let i=0;i<p.count;i++){q.copy(a).lerp(b,Math.min(1,-p.getY(i)*1.5));c.push(q.r,q.g,q.b)}wallG.setAttribute('color',new T.Float32BufferAttribute(c,3))}
+const verf=(g,[boven,onder])=>{const p=g.attributes.position,c=[],a=new T.Color(boven),b=new T.Color(onder),q=new T.Color();for(let i=0;i<p.count;i++){q.copy(a).lerp(b,Math.min(1,-p.getY(i)*1.5));c.push(q.r,q.g,q.b)}g.setAttribute('color',new T.Float32BufferAttribute(c,3))};verf(wallG,SKINS[0].wand);
 const wall=new T.Mesh(wallG,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide})),floor=new T.Mesh(new T.CircleGeometry(1,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#120b1f'}));
 const ringG=new T.RingGeometry(.97,1.09,64).rotateX(-Math.PI/2),ring=new T.Mesh(ringG,new T.MeshBasicMaterial({color:'#ff6a13'})),pulse=new T.Mesh(ringG,new T.MeshBasicMaterial({color:'#fff8ea',transparent:true,depthWrite:false}));pulse.visible=false;scene.add(wall,floor,ring,pulse);
+/* de rand van de gekozen skin; bij een power-up komt er een gekleurde ring omheen */
+const matS=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),rand=new T.Mesh(new T.BufferGeometry(),matS);rand.frustumCulled=false;scene.add(rand);
+const skinNu=()=>SKINS.find(k=>k.id===S.skin&&Opslag.heeftSkin(S,k))||SKINS[0];let skin=null;
+const kleed=()=>{const k=skinNu();if(k===skin)return;skin=k;rand.geometry.dispose();rand.geometry=Vorm.merge(k.rand());rand.rotation.y=0;rand.visible=k!==SKINS[0];verf(wallG,k.wand);floor.material.color.set(k.wand[1])};kleed();
 
 /* ---- Geluid ---- */
 let ac,streak=0,lastPop=0;
@@ -177,8 +181,8 @@ const step=(dt,ix,iz)=>{klok+=dt;for(const k in aan)aan[k]=Math.max(0,aan[k]-dt)
  hud()};
 
 /* ---- Schermen ---- */
-const LAGEN=['kaart','pre','paused','win','lose','shop','gift'];
-const toon=id=>{if(mode!=='play')los();for(const i of LAGEN)$(i).hidden=i!==id;if(id){$('say').classList.remove('on');sayT=0}if(id==='shop'&&terug==='kaart'||id==='gift')$('kaart').hidden=false;$('cadeau').hidden=id!=='kaart'||!Opslag.cadeauKlaar(S);$('hud').hidden=!(mode==='play'||mode==='pause');$('c').style.visibility=mode==='kaart'?'hidden':'';const f=id&&$(id).querySelector('.go');if(f&&id!=='kaart')f.focus({preventScroll:true})};
+const LAGEN=['kaart','pre','paused','win','lose','shop','gift','skins'];
+const toon=id=>{if(mode!=='play')los();for(const i of LAGEN)$(i).hidden=i!==id;if(id){$('say').classList.remove('on');sayT=0}if(id==='shop'&&terug==='kaart'||id==='gift'||id==='skins')$('kaart').hidden=false;$('stijl').hidden=id!=='kaart';$('cadeau').hidden=id!=='kaart'||!Opslag.cadeauKlaar(S);$('hud').hidden=!(mode==='play'||mode==='pause');$('c').style.visibility=mode==='kaart'?'hidden':'';const f=id&&$(id).querySelector('.go');if(f&&id!=='kaart')f.focus({preventScroll:true})};
 const sterren=n=>'<span class="ster" role="img" aria-label="'+t('{0} van 3 sterren',n)+'">'+[0,1,2].map(i=>`<svg viewBox="0 0 24 24"${i<n?' class="v"':''}><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg>`).join('')+'</span>';
 const munt=n=>'<i class="munt"></i>'+n;
 const X=i=>50+Math.sin(i*1.05+.4)*31,Y=i=>44+i*74;
@@ -188,7 +192,7 @@ const kaart=naar=>{mode='kaart';const nu=huidig();$('munten').innerHTML=munt(S.m
   const pt=Array.from({length:PER_LAND},(_,n)=>[X(n+c*3),Y(PER_LAND-1-n)]);let d=`M50 -20`;let[px,py]=[50,-20];for(const[x,y]of[...[...pt].reverse(),[50,Y(9)+74]]){d+=`C${px} ${(py+y)/2} ${x} ${(py+y)/2} ${x} ${y}`;[px,py]=[x,y]}
   return`<section style="background:${l.bg}"${vrij?'':' class="dicht"'}><header><div><h2>${t(l.naam)}</h2><p>${vrij?t('{0} van 30 sterren',som):t('Speel eerst {0} uit',t(LANDEN[c-1].naam))}</p></div><img alt="" data-c="${c}"${plaatjes[c]?` src="${plaatjes[c]}"`:''}></header>
   <div class="pad"><b class="hier" aria-hidden="true" style="${X(c*3)>50?'left':'right'}:20px">${t(l.naam)}</b><svg viewBox="0 0 100 784" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>${pt.map(([x,y],n)=>{const i=b+n,o=open(i);return`<button class="knoop${i===nu&&!S.test?' nu':''}${n===9?' eind':''}" style="left:${x}%;top:${y}px" data-i="${i}"${o?'':' disabled'} aria-label="${t(o?'{0}, level {1}':'{0}, level {1}, nog dicht',t(l.naam),n+1)}">${n+1}${ster(i)?sterren(ster(i)):''}</button>`}).join('')}</div></section>`}).join('');
- $('test').checked=S.test;toon('kaart');const doel=$('landen').querySelector(`[data-i="${naar??nu}"]`);if(doel)$('kaart').scrollTop=doel.getBoundingClientRect().top-$('kaart').getBoundingClientRect().top+$('kaart').scrollTop-innerHeight*.55;maakPlaatjes()};
+ $('test').checked=S.test;stijlKnop();toon('kaart');const doel=$('landen').querySelector(`[data-i="${naar??nu}"]`);if(doel)$('kaart').scrollTop=doel.getBoundingClientRect().top-$('kaart').getBoundingClientRect().top+$('kaart').scrollTop-innerHeight*.55;maakPlaatjes()};
 let L=null;
 const pre=i=>{if(!open(i))return;L=levelInfo(Math.floor(i/PER_LAND),i%PER_LAND+1);kies.clear();gratisOp=false;bouwStad(L);reset();mode='pre';snap=true;
  $('p-t').textContent=t('{0}, level {1}',t(land.naam),L.n);$('p-g').innerHTML=(lev.maat?[t('Groei tot <b>maat {0}</b>',lev.maat)]:Object.entries(lev.doel).map(([k,n])=>k==='top'?t('Slok <b>{0}</b> op',naam(land,k)[0]):`<b>${n}</b> ${naam(land,k)[n===1?0:1]}`)).map(x=>`<li>${x}</li>`).join('');$('p-u').hidden=i>0;preKracht();toon('pre')};
@@ -199,13 +203,22 @@ const mislukt=new Set;let gratisOp=false;
 const gratis=()=>gratisOp||L.n!==PER_LAND&&!mislukt.has(L.i)?null:['groter','extra'].find(k=>!kies.has(k)&&(k!=='groter'||!L.maat||L.s+2<L.maat-1));
 const toonGratis=()=>{const k=gratis();$('p-a').hidden=!k;if(k)$('p-a').textContent=t(App.zonder?'Gratis: {0}':App.native?'Gratis met een filmpje: {0}':'Gratis met testreclame: {0}',t(KRACHT[k].t))};
 $('p-a').onclick=()=>Reclame.beloning(()=>{const k=gratis();if(mode!=='pre'||!k)return;gratisOp=true;bij(k,1);bewaar();kies.add(k);preKracht()});
+// Skins
+let kiest=null;const skinPlaat={},prent=k=>skinPlaat[k.id]=skinPlaat[k.id]||maakSkin(k);
+const toonSkins=()=>{kiest=kiest||skinNu();$('k-m').innerHTML=munt(S.munten)+' '+t('munten');
+ if(!$('k-l').children.length){$('k-l').innerHTML=SKINS.map(k=>`<button data-id="${k.id}"><img alt=""><span>${t(k.naam)}</span><small></small></button>`).join('');SKINS.forEach((k,i)=>{const u=prent(k);if(u)$('k-l').children[i].firstChild.src=u})}
+ SKINS.forEach((k,i)=>{const b=$('k-l').children[i];b.setAttribute('aria-pressed',k===kiest);b.lastChild.innerHTML=k===skinNu()?t('In gebruik'):Opslag.heeftSkin(S,k)?t('Van jou'):munt(k.prijs)});
+ const van=Opslag.heeftSkin(S,kiest),nu=kiest===skinNu(),te=kiest.prijs-S.munten;$('k-go').disabled=nu||!van&&te>0;$('k-go').innerHTML=nu?t('In gebruik'):van?t('Gebruiken'):te>0?t('Nog {0} nodig',munt(te)):t('Ontgrendelen voor {0}',munt(kiest.prijs));if($('skins').hidden)toon('skins')};
+$('stijl').onclick=()=>{wake();kiest=null;$('skins').scrollTop=0;toonSkins()};$('k-l').onclick=e=>{const id=e.target.closest('button')?.dataset.id;if(id){kiest=SKINS.find(k=>k.id===id);toonSkins()}};
+$('k-go').onclick=()=>{if(!Opslag.heeftSkin(S,kiest)){if(!Opslag.koopSkin(S,kiest))return;cheer();App.juich();meld(t('Ontgrendeld: {0}',t(kiest.naam)))}S.skin=kiest.id;bewaar();kleed();$('munten').innerHTML=munt(S.munten);toonSkins()};
+$('k-x').onclick=()=>{stijlKnop();toon('kaart')};const stijlKnop=()=>{const u=prent(skinNu());if(u)$('stijl').firstChild.src=u};
 // Dagelijks cadeau
 const toonCadeau=()=>{const stap=S.cadeau.n%7;$('g-l').innerHTML=Opslag.CADEAUS.map((n,i)=>`<li class="${i<stap?'al':i===stap?'nu':''}">${t('Dag {0}',i+1)}<b>${munt(n)}${i===6?' + '+icoon('reus'):''}</b></li>`).join('');toon('gift')};
 const pak=keer=>{const w=Opslag.pakCadeau(S,keer);if(w){bewaar();cheer();App.juich();meld(t('Gekregen: {0}',t('{0} munten',w.munten)+(w.reus?' + '+w.reus+'× '+t(KRACHT.reus.t):'')))}const y=$('kaart').scrollTop;kaart();$('kaart').scrollTop=y};
 $('cadeau').onclick=()=>{wake();toonCadeau()};$('g-p').onclick=()=>pak(1);$('g-a').onclick=()=>Reclame.beloning(()=>pak(2));$('g-x').onclick=()=>toon('kaart');
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='kaart'&&$('gift').hidden&&$('shop').hidden)$('cadeau').hidden=!Opslag.cadeauKlaar(S)});
 const koop=k=>{if(S.munten<KRACHT[k].p)return false;bij('munten',-KRACHT[k].p);bij(k,1);bewaar();return true};
-const begin=()=>{wake();for(const k of kies)bij(k,-1);bewaar();reset();mode='play';hudS='';toon();hud();say(t(lev.maat?'Groei!':'Slok ze op!'),1.6)};
+const begin=()=>{wake();kleed();for(const k of kies)bij(k,-1);bewaar();reset();mode='play';hudS='';toon();hud();say(t(lev.maat?'Groei!':'Slok ze op!'),1.6)};
 let nieuw=0;
 const win=()=>{mode='win';const i=L.i,p=left/L.tijd,n=p>=.4?3:p>=.18?2:1,oud=ster(i);nieuw=Math.max(0,n-oud)*20+5;if(n>oud)S.ster[sleutel(i)]=n;bij('munten',nieuw);bewaar();
  $('w-t').textContent=L.n===PER_LAND?t('{0} is op!',t(land.naam)):t('Level gehaald!');$('w-s').innerHTML=sterren(n);
@@ -222,7 +235,7 @@ let pakketten=[];const toonPakketten=()=>{const z=pakketten.find(p=>p.id===App.Z
  if(App.zonder){const o=Opslag.gratisOver(S);$('s-a').disabled=!o;$('s-a').textContent=o?t('40 munten gratis (vandaag nog {0}×)',o):t('Morgen zijn er weer gratis munten')}else $('s-a').disabled=false;
  $('s-p').innerHTML=munten.map(p=>`<button data-id="${p.id}"><span>${munt(App.PAKKET[p.id])}</span><b></b></button>`).join('');[...$('s-p').children].forEach((b,i)=>b.lastChild.textContent=munten[i].prijs)};
 const haalOp=async()=>{try{const had=App.zonder,l=await App.openstaand(),n=await ontvang(l);await App.bezit();if(n&&l.some(a=>a.product!==App.ZONDER))meld(t('Betaald. Je munten zijn bijgeschreven.'));if(n||had!==App.zonder){appKlaar();ververs()}}catch(e){}};
-ververs=()=>{$('munten').innerHTML=munt(S.munten);if(!$('shop').hidden)winkel(terug);else if(mode==='kaart'&&$('gift').hidden&&!$('kaart').hidden){const y=$('kaart').scrollTop;kaart();$('kaart').scrollTop=y}};
+ververs=()=>{$('munten').innerHTML=munt(S.munten);if(!$('shop').hidden)winkel(terug);else if(!$('skins').hidden)toonSkins();else if(mode==='kaart'&&$('gift').hidden&&!$('kaart').hidden){const y=$('kaart').scrollTop;kaart();$('kaart').scrollTop=y}};
 let koopt=false;const kopen=async id=>{if(!id||koopt)return;koopt=true;$('wacht').hidden=false;try{const a=await App.koop(id);if(a.status==='gekocht'){await ontvang([a]);App.juich();meld(t(id===App.ZONDER?'Zonder reclame staat aan. Bedankt!':'Betaald. Je munten zijn bijgeschreven.'));appKlaar();ververs()}else if(a.status==='wacht')meld(t('De aankoop wacht nog op goedkeuring.'))}catch(err){meld(t('De aankoop is niet gelukt.'))}$('wacht').hidden=true;koopt=false};
 $('s-p').onclick=e=>kopen(e.target.closest('button')?.dataset.id);$('s-z').onclick=()=>kopen(App.ZONDER);
 $('s-v').onclick=()=>{if(!Opslag.speelVrij(S))return;bewaar();App.juich();cheer();meld(t('Zonder reclame staat aan. Bedankt!'));appKlaar();ververs()};
@@ -261,7 +274,7 @@ const kwijt=()=>gl.getContext().isContextLost();
 const draw=dt=>{if(kwijt())return;const menu=mode==='pre'||(mode==='shop'),tan=Math.tan(cam.fov*Math.PI/360),w=menu?lev.N*18:8+R*6.4,want=Math.max(w/(2*tan*cam.aspect),w*.95/(2*tan)),k=calm||snap?1:1-Math.exp(-dt*2.6);camD+=(want-camD)*k;const kk=calm||snap?1:1-Math.exp(-dt*7);snap=false;
  look.x+=((menu?theTop.x0:hx)-look.x)*kk;look.z+=((menu?theTop.z0+camD*.17:hz)-look.z)*kk;const el=menu?.72:1.02;tmp.set(0,Math.sin(el)*camD,Math.cos(el)*camD);shake=Math.max(0,shake-dt*1.4);const sh=shake*R*.05;
  cam.position.copy(look).add(tmp);cam.position.x+=(Math.random()-.5)*sh;cam.position.y+=(Math.random()-.5)*sh;cam.near=camD*.15;cam.far=camD*3+300;cam.updateProjectionMatrix();cam.lookAt(look);
- if(beeld++%5===0||menu||dt===0||dt>.1)zeef();U.hole.value.set(hx,hz,R);U.eye.value.copy(cam.position);const dep=R*2.4+1;wall.position.set(hx,0,hz);wall.scale.set(R,dep,R);floor.position.set(hx,-dep,hz);floor.scale.setScalar(R);ring.position.set(hx,.14,hz);ring.scale.setScalar(R);ring.material.color.set(aan.magneet>0?'#e8352e':aan.reus>0?'#ffd34d':'#ff6a13');
+ if(beeld++%5===0||menu||dt===0||dt>.1)zeef();U.hole.value.set(hx,hz,R);U.eye.value.copy(cam.position);const dep=R*2.4+1;wall.position.set(hx,0,hz);wall.scale.set(R,dep,R);floor.position.set(hx,-dep,hz);floor.scale.setScalar(R);ring.position.set(hx,.14,hz);{const kracht=aan.magneet>0||aan.reus>0;ring.visible=skin===SKINS[0]||kracht;ring.scale.setScalar(R*(skin===SKINS[0]?1:1.32))}rand.position.set(hx,.13,hz);rand.scale.setScalar(R);if(!calm)rand.rotation.y+=dt*skin.draai;ring.material.color.set(aan.magneet>0?'#e8352e':aan.reus>0?'#ffd34d':'#ff6a13');
  if(pulse.visible){pulse.t+=dt*1.7;pulse.position.set(hx,.2,hz);pulse.scale.setScalar(R*(1+pulse.t*1.6));pulse.material.opacity=1-pulse.t;if(pulse.t>=1)pulse.visible=false}
  const s=camD*.61,sc=sun.shadow.camera;sc.left=sc.bottom=-s;sc.right=sc.top=s;sc.near=1;sc.far=s*4+120;sc.updateProjectionMatrix();sun.target.position.copy(look);sun.position.set(look.x-s*.9,s*1.5+50,look.z+s*.35);sun.shadow.normalBias=s*.0016;
  if(!calm)spin+=dt*.7;
@@ -278,6 +291,8 @@ const mini=new T.Scene();mini.background=new T.Color();mini.add(new T.Hemisphere
 const matM=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),mc=new T.PerspectiveCamera(24,1,1,900);let bezig=false;
 const plaatje=c=>{const l=LANDEN[c],g=Vorm.merge(Vorm.top[l.top[0]]()),m=new T.Mesh(g,matM);g.computeBoundingBox();const h=g.boundingBox.max.y,r=Math.max(h*.56,10.5);mini.background.set(l.bg);mini.add(m);m.rotation.y=-.35;
  const d=r/Math.tan(12*Math.PI/180)*1.08;mc.position.set(0,h/2+d*.3,d*.95);mc.lookAt(0,h/2,0);mc.updateProjectionMatrix();gl.setPixelRatio(1);gl.setSize(360,360,false);gl.render(mini,mc);const u=$('c').toDataURL('image/png');mini.remove(m);g.dispose();fit();return u};
+const maakSkin=k=>{if(kwijt())return null;const g=Vorm.merge(k.rand()),w=wallG.clone(),grond=new T.Mesh(new T.RingGeometry(.99,9,64).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#9fd06a'})),m=new T.Mesh(g,matS),wa=new T.Mesh(w,wall.material),fl=new T.Mesh(floor.geometry,new T.MeshBasicMaterial({color:k.wand[1]}));verf(w,k.wand);wa.scale.y=2;fl.position.y=-2;m.position.y=.02;mini.background.set('#9fd06a');mini.add(grond,m,wa,fl);
+ mc.position.set(0,6.4,5);mc.lookAt(0,.08,-.04);mc.updateProjectionMatrix();gl.setPixelRatio(1);gl.setSize(240,240,false);gl.render(mini,mc);const u=$('c').toDataURL('image/png');mini.remove(grond,m,wa,fl);for(const x of[g,w,grond.geometry])x.dispose();fit();return u};
 const maakPlaatjes=()=>{if(bezig)return;const nu=Math.floor(huidig()/PER_LAND),c=LANDEN.map((_,i)=>i).filter(i=>!plaatjes[i]).sort((a,b)=>Math.abs(a-nu)-Math.abs(b-nu))[0];if(c===undefined)return;bezig=true;
  setTimeout(()=>{bezig=false;if(mode!=='kaart'||kwijt())return;plaatjes[c]=plaatje(c);const im=document.querySelector(`[data-c="${c}"]`);if(im)im.src=plaatjes[c];maakPlaatjes()},30)};
 
@@ -297,7 +312,7 @@ const hot=self.claude?.hot;
 hot?.snapshot?.(()=>mode==='play'||mode==='pause'?{i:L.i,c:objs.length,pts,lvl,left,hx,hz,tel,verlengd,e:objs.flatMap((o,i)=>o.s?[i]:[])}:{});
 const start=d=>{$('laad').hidden=true;if(d&&d.i>=0&&d.i<TOTAAL&&open(d.i)){pre(d.i);if(objs.length===d.c){({pts,lvl,left,hx,hz,tel,verlengd}=d);R=RAD[lvl];for(const i of d.e)gone(objs[i]);mode='pause';hudS='';hud();draw(0);toon('paused')}}else kaart();requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data);
-self.slokop={zeven:v=>{zeven=v},Reclame,ontvang,haalOp,pre,begin,step,draw,kaart,gebruik:k=>aan[k]=10,get objs(){return objs},get lev(){return lev},geo,SOORT,naam,get s(){return{mode,pts,lvl,left,klok,R,hx,hz,tel,einde,EDGE,munten:S.munten,avail,dpr,tris:gl.info.render.triangles}},zet:(t)=>left=t};
+self.slokop={kleed,zetSkin:id=>{S.skins[id]=1;S.skin=id;kleed()},zeven:v=>{zeven=v},Reclame,ontvang,haalOp,pre,begin,step,draw,kaart,gebruik:k=>aan[k]=10,get objs(){return objs},get lev(){return lev},geo,SOORT,naam,get s(){return{mode,pts,lvl,left,klok,R,hx,hz,tel,einde,EDGE,munten:S.munten,avail,dpr,tris:gl.info.render.triangles}},zet:(t)=>left=t};
 };
 vertaalPagina();
 if(T)App.laad().then(o=>{if(App.native)S=o.json?Opslag.lees(o.json,o.toestel):Opslag.lees(bron,o.toestel);boot()});else $('laad').textContent=t('Laden mislukt. Vernieuw de pagina.');

@@ -9,6 +9,8 @@ for(const k of['x',5,[],{v:2,boek:{a:null,b:{munten:'x'}},ster:{q:'z'},betaald:n
 const nieuw=O.lees(JSON.parse(JSON.stringify(x)),'nieuwe-iphone');O.boek(nieuw,'munten',10);A.equal(nieuw.munten,x.munten+10);A.deepEqual(nieuw.boek.x,x.boek.x,'reservekopie op nieuw toestel krijgt een eigen kasboek');
 // vrijspelen: pas met genoeg munten, en één keer
 {const S=O.lees(null,'a');O.boek(S,'munten',O.VRIJ-101);A(!O.speelVrij(S),'één munt te weinig');O.boek(S,'munten',51);const T=O.lees(null,'b');A(O.speelVrij(S));A.equal(S.munten,50);A(!O.speelVrij(S));O.voegToe(T,S);A(O.vrij(T),'geldt via iCloud ook op ander toestel');A.deepEqual(Object.keys(S.kracht),['groter','extra','stop','magneet','reus'])}
+// skins
+{const S=O.lees(null,'a'),k={id:'kaas',prijs:150},g={id:'klassiek',prijs:0};A(O.heeftSkin(S,g));A(!O.koopSkin(S,k),'te weinig munten');O.boek(S,'munten',100);A(O.koopSkin(S,k));A.equal(S.munten,50);A(!O.koopSkin(S,k),'niet twee keer betalen');S.skin='kaas';A.equal(O.lees(JSON.parse(JSON.stringify(S)),'a').skin,'kaas');const T=O.voegToe(O.lees(null,'b'),O.lees(JSON.parse(O.cloud(S)),'x'));A(O.heeftSkin(T,k));A.equal(T.skin,'klassiek');A.equal(O.lees({v:2,skin:'draak'},'a').skin,'klassiek','niet gekocht')}
 // dagelijks cadeau
 {const S=O.lees(null,'a'),d=(m,x,u=12)=>new Date(2027,m-1,x,u);A.equal(O.pakCadeau(S,1,d(1,1)).munten,20);A.equal(S.munten,120);A.equal(O.pakCadeau(S,1,d(1,1,23)),null,'één per dag');A.equal(O.pakCadeau(S,2,d(1,2,0)).munten,50,'dubbel');A.equal(O.pakCadeau(S,1,d(1,9)).munten,30,'overslaan kost niets');
  for(const x of[10,11,12])O.pakCadeau(S,1,d(1,x));const w=O.pakCadeau(S,1,d(1,13));A.deepEqual(w,{munten:60,reus:1});A.equal(S.kracht.reus,3);A.equal(O.pakCadeau(S,1,d(1,14)).munten,20,'begint opnieuw');

@@ -12,7 +12,7 @@ const {chromium}=require('playwright'),path=require('path'),A=require('assert');
    for(const c of document.querySelectorAll('.card:not([hidden])'))if(rnd()<.3)c.scrollTop=rnd()*900;
    if(g.s.mode==='kaart'&&rnd()<.3)document.getElementById('kaart').scrollTop=rnd()*20000;
    await new Promise(r=>setTimeout(r,rnd()*30));const s=g.s;gezien[s.mode]=(gezien[s.mode]||0)+1;
-   const open=['kaart','pre','paused','win','lose','shop','gift'].filter(i=>!document.getElementById(i).hidden),hud=!document.getElementById('hud').hidden;
+   const open=['kaart','pre','paused','win','lose','shop','gift','skins'].filter(i=>!document.getElementById(i).hidden),hud=!document.getElementById('hud').hidden;
    const goed={play:!open.length&&hud,pause:open+''==='paused',kaart:open.includes('kaart'),pre:open+''==='pre'||open+''==='shop',win:open+''==='win',lose:open+''==='lose'}[s.mode];
    if(!goed||![s.R,s.hx,s.hz,s.left,s.pts,s.munten].every(Number.isFinite)||s.munten<0)mis.push(n+': '+s.mode+' / '+open+' / hud '+hud+' / '+JSON.stringify([s.R,s.left,s.munten]))}
   return{n,gezien,mis}},+(process.argv[2]||7));console.log(JSON.stringify(uit));A.deepEqual(uit.mis,[]);A.deepEqual(fout,[]);for(const m of['play','pause','kaart','pre','lose'])A(uit.gezien[m],'niet bezocht: '+m);console.log('aap ok')}finally{await b.close()}})();

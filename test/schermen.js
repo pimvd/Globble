@@ -4,7 +4,7 @@ const open=async(vp,save,f)=>{const b=await chromium.launch({executablePath:proc
  await p.goto('file://'+path.join(__dirname,'../www/index.html'));await p.waitForFunction(()=>self.slokop);await f(p);A.deepEqual(fout,[])}finally{await b.close()}};
 const A=require('assert');
 open({width:390,height:844},null,async p=>{ // schermen en regels
-const sv=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('slokop.save')||'{}')),m=()=>p.evaluate(()=>slokop.s.mode);
+const sv=()=>p.evaluate(()=>{const o=Opslag.lees(JSON.parse(localStorage.getItem('slokop.save')));return{munten:o.munten,kracht:o.kracht,ster:o.ster}}),m=()=>p.evaluate(()=>slokop.s.mode);
 await p.waitForTimeout(700);
 A.equal(await p.locator('.knoop:not([disabled])').count(),1);
 {const y=i=>p.evaluate(i=>document.querySelector(`[data-i="${i}"]`).getBoundingClientRect().top,i),[a,b,c]=[await y(0),await y(9),await y(10)];A(a>b&&b>c,'pad loopt omhoog');A(a>60&&a<844,'eerste level in beeld')}

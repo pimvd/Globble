@@ -14,8 +14,8 @@ Nodig: Node en Playwright (`npm install`, daarna `npx playwright install chromiu
 
 Gebruik je een eigen Chromium, zet dan `CHROMIUM` op het pad daarvan.
 
-## Meegeleverd
-three.js r128 (MIT), Nunito en Titan One (SIL Open Font License). De licenties staan naast de bestanden.
+## Licentie
+Globble is niet open source: © 2026 Pim van Dijk, alle rechten voorbehouden. Zie [LICENSE](LICENSE). Onderdelen van anderen staan in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 ## iPhone-app
 De app is een Capacitor-schil om `www/`. Nodig: een Mac met Xcode en Node 24.

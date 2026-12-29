@@ -11,7 +11,7 @@
 ## App
 - `ios/` is een Capacitor-project (`com.pvd.globble`). Wijzig het spel in `www/`, nooit in `ios/App/App/public`.
 - `native/` is onze eigen koppeling met AdMob, StoreKit en opslag; `www/app.js` is de spelkant daarvan. Gekochte munten altijd eerst bewaren, dan pas afronden.
-- De workflow Build mag je starten (publieke repo). Release en Website alleen als Pim erom vraagt. Zie `RELEASE.md`.
+- De workflow Build mag je starten (publieke repo). Release alleen als Pim erom vraagt. Website draait vanzelf bij een push op `master` en zet alles op `vandijkcloud.nl/Globble/` (hoofdletter telt). Zie `RELEASE.md`.
 
 ## Bestanden
 - `www/modellen.js`: alle 3D-modellen, opgebouwd uit simpele vormen.

@@ -1,12 +1,12 @@
 # Globble uitbrengen
 
-Drie workflows onder **Actions**, allemaal met de hand te starten:
+Drie workflows onder **Actions**. Build en Release start je met de hand; Website draait ook vanzelf na een wijziging op `master`.
 
 | Workflow | Doet | Heeft nodig |
 | --- | --- | --- |
 | **Build** | Bouwt de app voor de simulator | niets |
 | **Release to TestFlight** | Archiveert, ondertekent en uploadt; zet desgewenst winkelteksten, screenshots en muntpakketten klaar | `ASC_*` |
-| **Website** | Zet spel, privacy- en supportpagina op `vandijkcloud.nl/globble/` | `FTP_*` |
+| **Website** | Zet voorpagina, privacy, support en het spel (`spelen/`) op `vandijkcloud.nl/Globble/` | `FTP_*` |
 
 Indienen bij Apple blijft handwerk.
 
@@ -15,13 +15,18 @@ Indienen bij Apple blijft handwerk.
 2. **Secrets** in GitHub (Settings → Secrets and variables → Actions): `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`. Dezelfde sleutel als bij Burrow werkt; hij moet de rol Admin hebben.
 3. Start **Release to TestFlight** met alleen `upload_build` aan. Deze build toont testadvertenties en de testmodus.
 
+## Eenmalig: voor de website
+In GitHub, Settings → Secrets and variables → Actions:
+- **Secrets** `FTP_HOST`, `FTP_USERNAME`, `FTP_PASSWORD`: een FTP-gebruiker die bij de map `Globble` kan. De gebruiker van Burrow werkt alleen als die niet vastzit op de map `Burrow`.
+- **Variable** (tabblad *Variables*) `FTP_DIR`: de map achter `vandijkcloud.nl/Globble/`, gezien vanuit die gebruiker en met een `/` aan het eind. Meestal `/Globble/`. Zit de gebruiker vast op de map `Globble` zelf, dan is het `/`. De hoofdletter telt.
+
 ## Voor de App Store
 1. **AdMob:** maak een account, een iOS-app en een advertentieblok *Rewarded*. Vervang in `ios/App/App/Info.plist` de waarden van `GADApplicationIdentifier` en `GlobbleRewardedAdUnit`. Zet daar ook de volledige lijst `SKAdNetworkItems` van Google in. Met eigen ID's verdwijnt de testmodus vanzelf. Klik nooit op je eigen echte advertenties.
 2. **Toestemming:** maak in AdMob onder *Privacy & messaging* het Europese toestemmingsbericht aan. Zonder dat bericht krijgen Europese spelers geen filmpjes.
 3. **app-ads.txt:** zet de regel die AdMob geeft op `https://vandijkcloud.nl/app-ads.txt`.
 4. **Munten:** de overeenkomst voor betaalde apps moet actief zijn. Start daarna de release-workflow met `push_iap`. Koppel de drie pakketten bij de eerste inzending aan de versie. Prijzen en teksten staan in `AppStore/iap.json` en `AppStore/iap/`.
 5. **Winkelteksten:** vul eerst de App Review-contactgegevens in, anders loopt fastlane vast. Start daarna met `push_metadata`.
-6. **Website:** secrets `FTP_HOST`, `FTP_USERNAME`, `FTP_PASSWORD` en variabele `FTP_DIR` (bijvoorbeeld `/globble/`). Zonder werkende privacypagina keurt Apple de app af.
+6. **Website:** zie hieronder. Zonder werkende privacypagina keurt Apple de app af.
 7. **Met de hand in App Store Connect:** categorie-onderdelen, leeftijdsvragenlijst en App Privacy. Volg voor App Privacy de opgave van Google voor de AdMob-SDK; "Data Not Collected" klopt niet. Kies niet de categorie *Kids*: daar gelden strenge regels voor reclame.
 
 ## Versie verhogen

@@ -1,32 +1,52 @@
-# Zet het spel (www/) met de privacy- en supportpagina op https://vandijkcloud.nl/globble/ via FTP.
-# Alleen handmatig. Secrets: FTP_HOST, FTP_USERNAME, FTP_PASSWORD; variabele FTP_DIR = de map achter dat adres.
-# FTP_DIR is verplicht, zodat het spel nooit per ongeluk over een andere site heen gaat.
+# Zet de voorpagina, privacy, support en het spel via FTP op https://vandijkcloud.nl/Globble/
+# (zelfde aanpak als Burrow). Draait bij elke wijziging op master en met de hand.
+#
+# Secrets: FTP_HOST, FTP_USERNAME, FTP_PASSWORD. Variabele: FTP_DIR, de map achter dat adres
+# gezien vanuit de FTP-gebruiker, bijvoorbeeld /Globble/. FTP_DIR is hier verplicht: met de
+# FTP-gebruiker van Burrow en zonder map zou Globble over de site van Burrow heen gaan.
 name: Website
+
 on:
+  push:
+    branches: [master]
+    paths: [www/**, website/**, AppStore/screenshots/**, scripts/build_site.sh, .github/workflows/website.yml]
   workflow_dispatch:
+
+permissions:
+  contents: read
+
 concurrency:
   group: website
   cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+
+      - name: Assemble the site
+        run: scripts/build_site.sh
+
       - name: Check the settings
         env:
           FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_DIR: ${{ vars.FTP_DIR }}
         run: |
-          if [ -z "$FTP_HOST" ] || [ -z "$FTP_DIR" ]; then
-            echo "::error::Missing FTP_HOST, FTP_USERNAME, FTP_PASSWORD (secrets) or FTP_DIR (variable). See RELEASE.md."
+          missing=""
+          for name in FTP_HOST FTP_USERNAME FTP_PASSWORD FTP_DIR; do
+            eval "value=\$$name"
+            [ -n "$value" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing:$missing. See RELEASE.md (FTP_DIR is a variable, the rest are secrets)."
             exit 1
           fi
-      - name: Assemble the site
-        run: |
-          mkdir site
-          cp -R www/. site/
-          cp website/*.html site/
+          case "$FTP_DIR" in */) ;; *) echo "::error::FTP_DIR must end with a slash, e.g. /Globble/"; exit 1;; esac
+
       - name: Upload to FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
@@ -35,3 +55,9 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./site/
           server-dir: ${{ vars.FTP_DIR }}
+
+      - name: Check that the pages are online
+        run: |
+          for page in "" privacy.html support.html spelen/; do
+            curl -fsS --retry 3 -o /dev/null "https://vandijkcloud.nl/Globble/$page" && echo "ok /Globble/$page"
+          done

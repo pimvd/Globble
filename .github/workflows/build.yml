@@ -1,5 +1,5 @@
 # Bouwt de iPhone-app voor de simulator, zonder ondertekening. Alleen handmatig te starten,
-# omdat macOS-minuten in een privérepo tien keer zo zwaar tellen.
+# omdat macOS-minuten in een publieke repo gratis zijn, maar wel lang duren.
 name: Build
 on:
   workflow_dispatch:
@@ -12,8 +12,8 @@ jobs:
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
       - uses: maxim-lobanov/setup-xcode@v1

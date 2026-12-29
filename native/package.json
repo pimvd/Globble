@@ -1,0 +1,8 @@
+{
+  "name": "globble-native",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Koppeling met Google-advertenties, aankopen via Apple en veilige opslag",
+  "files": ["ios/Sources", "Package.swift"],
+  "capacitor": { "ios": { "src": "ios" } }
+}

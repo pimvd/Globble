@@ -16,7 +16,9 @@
   },
   "dependencies": {
     "@capacitor/core": "^9.2.1",
-    "@capacitor/ios": "^9.2.1"
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "globble-native": "file:native"
   },
   "engines": {
     "node": ">=24"

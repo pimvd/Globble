@@ -20,6 +20,8 @@ public class GlobbleNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "privacyKeuze", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "producten", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "koop", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "bezit", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "herstel", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openstaand", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "afronden", returnType: CAPPluginReturnPromise)
     ]
@@ -110,7 +112,10 @@ public class GlobbleNativePlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func startReclame(_ call: CAPPluginCall) {
         Task { @MainActor in
-            await Reclame.shared.start(vanaf: self.bridge?.viewController)
+            // Wie zonder reclame speelt, krijgt geen toestemmingsvraag en er wordt niets bij Google opgehaald.
+            if call.getBool("laden") ?? true {
+                await Reclame.shared.start(vanaf: self.bridge?.viewController)
+            }
             call.resolve(["test": Reclame.shared.isTest, "privacyKnop": Reclame.shared.privacyKnopNodig])
         }
     }
@@ -170,6 +175,32 @@ public class GlobbleNativePlugin: CAPPlugin, CAPBridgedPlugin {
                 }
             } catch {
                 call.reject("Aankoop mislukt", nil, error)
+            }
+        }
+    }
+
+    /// Blijvende aankopen van dit Apple-account. Werkt ook offline; een terugbetaalde aankoop telt niet meer mee.
+    private static func bezitters() async -> [String] {
+        var ids: [String] = []
+        for await resultaat in Transaction.currentEntitlements {
+            if case .verified(let transactie) = resultaat, transactie.revocationDate == nil {
+                ids.append(transactie.productID)
+            }
+        }
+        return ids
+    }
+
+    @objc func bezit(_ call: CAPPluginCall) {
+        Task { call.resolve(["ids": await Self.bezitters()]) }
+    }
+
+    @objc func herstel(_ call: CAPPluginCall) {
+        Task {
+            do {
+                try await AppStore.sync()
+                call.resolve(["ids": await Self.bezitters()])
+            } catch {
+                call.reject("Herstellen mislukt", nil, error)
             }
         }
     }

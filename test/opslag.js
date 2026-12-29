@@ -7,4 +7,11 @@ const kopie=s=>O.lees(JSON.parse(O.cloud(s)),s.toestel),xy=O.voegToe(kopie(x),y)
 O.boek(xy,'munten',-9999);A.equal(xy.munten,0,'nooit onder nul');
 for(const k of['x',5,[],{v:2,boek:{a:null,b:{munten:'x'}},ster:{q:'z'},betaald:null},{kracht:null,ster:[]}])A(Number.isFinite(O.lees(k,'a').munten));
 const nieuw=O.lees(JSON.parse(JSON.stringify(x)),'nieuwe-iphone');O.boek(nieuw,'munten',10);A.equal(nieuw.munten,x.munten+10);A.deepEqual(nieuw.boek.x,x.boek.x,'reservekopie op nieuw toestel krijgt een eigen kasboek');
+// vrijspelen: pas met genoeg filmpjes én munten, en één keer
+{const S=O.lees(null,'a');O.boek(S,'munten',6000);A(!O.speelVrij(S),'munten alleen is niet genoeg');O.boek(S,'film',O.VRIJ.films);const T=O.lees(null,'b');A(O.speelVrij(S));A.equal(S.munten,6100-O.VRIJ.munten);A(!O.speelVrij(S));O.voegToe(T,S);A(O.vrij(T),'geldt via iCloud ook op ander toestel');A.deepEqual(Object.keys(S.kracht),['groter','extra','stop','magneet','reus'])}
+// dagelijks cadeau
+{const S=O.lees(null,'a'),d=(m,x,u=12)=>new Date(2027,m-1,x,u);A.equal(O.pakCadeau(S,1,d(1,1)).munten,20);A.equal(S.munten,120);A.equal(O.pakCadeau(S,1,d(1,1,23)),null,'één per dag');A.equal(O.pakCadeau(S,2,d(1,2,0)).munten,50,'dubbel');A.equal(O.pakCadeau(S,1,d(1,9)).munten,30,'overslaan kost niets');
+ for(const x of[10,11,12])O.pakCadeau(S,1,d(1,x));const w=O.pakCadeau(S,1,d(1,13));A.deepEqual(w,{munten:60,reus:1});A.equal(S.kracht.reus,3);A.equal(O.pakCadeau(S,1,d(1,14)).munten,20,'begint opnieuw');
+ const T=O.lees(null,'b');O.pakCadeau(T,1,d(1,14));O.voegToe(T,S);A.equal(T.cadeau.n,8);A(!O.cadeauKlaar(T,d(1,14)),'op ander toestel al gepakt');
+ const F=O.lees({v:2,cadeau:{n:1,dag:'2030-01-01'}},'c');A(O.cadeauKlaar(F,d(1,14)),'verkeerde klok blokkeert niet');const oudeWolk=O.lees(JSON.parse(O.cloud(F)),'c');O.pakCadeau(F,1,d(1,14));O.voegToe(F,oudeWolk);A(!O.cadeauKlaar(F,d(1,14)),'en geeft geen eindeloze cadeaus')}
 console.log('opslag ok');

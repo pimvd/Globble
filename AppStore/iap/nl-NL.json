@@ -10,5 +10,9 @@
   "groot": {
     "name": "4000 munten",
     "description": "Munten voor power-ups in het spel"
+  },
+  "zonderreclame": {
+    "name": "Zonder reclame",
+    "description": "Alle beloningen, zonder filmpjes te kijken"
   }
 }

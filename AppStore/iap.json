@@ -27,6 +27,15 @@
       "base_price": "9.99",
       "review_note": "Consumable coins for power-ups in the game. Open the shop with the button at the top right of the world map. Coins can also be earned by playing.",
       "review_screenshot": "iap/winkel.png"
+    },
+    {
+      "key": "zonderreclame",
+      "product_id": "com.pvd.globble.zonderreclame",
+      "reference_name": "No ads",
+      "type": "NON_CONSUMABLE",
+      "base_price": "6.99",
+      "review_note": "One-time purchase. All ads in the game are optional rewarded videos; after this purchase every reward is given right away without a video, and no ads are loaded. Open the shop at the top right of the world map. 'Restore purchases' is at the bottom of the shop.",
+      "review_screenshot": "iap/winkel.png"
     }
   ]
 }

@@ -10,5 +10,9 @@
   "groot": {
     "name": "4000 coins",
     "description": "Coins for power-ups in the game"
+  },
+  "zonderreclame": {
+    "name": "No Ads",
+    "description": "All rewards without watching videos"
   }
 }

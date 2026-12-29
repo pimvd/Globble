@@ -28,5 +28,6 @@
 - Bewaarde voortgang staat onder `slokop.save` (de oude werktitel). Verander die sleutel en de landnamen erin niet zonder omzetting.
 - Muntpakketten staan in `www/app.js` en `AppStore/iap.json`; `scripts/validate_metadata.py` controleert dat ze gelijk zijn.
 - Beeld veranderd? Maak nieuwe screenshots: `node test/screenshots.js <nl|en> <iphone|ipad>`.
+- "Zonder reclame" (`App.zonder`) is gekocht (`App.gekocht`, altijd uit StoreKit, nooit zelf bewaren) of vrijgespeeld (`Opslag.vrij`, voorwaarden in `Opslag.VRIJ`).
 - Munten en power-ups wijzig je alleen via `bij(...)`: `www/opslag.js` is een kasboek per toestel dat iCloud veilig kan samenvoegen.
 - Voeg nieuwe landen achteraan toe, zodat de volgorde van vrijspelen gelijk blijft.

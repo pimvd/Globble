@@ -74,8 +74,11 @@ def main() -> int:
     # de muntpakketten in de winkel van het spel en in App Store Connect moeten gelijk zijn
     iap = json.loads((ROOT / "iap.json").read_text(encoding="utf-8"))["products"]
     game = dict(re.findall(r"'(com\.pvd\.globble\.munten\.\w+)':(\d+)", (ROOT.parent / "www/app.js").read_text(encoding="utf-8")))
-    if game != {p["product_id"]: p["reference_name"].split()[0] for p in iap}:
+    if game != {p["product_id"]: p["reference_name"].split()[0] for p in iap if p["type"] == "CONSUMABLE"}:
         problems.append("iap.json and www/app.js sell different coin packs")
+    owned = [p["product_id"] for p in iap if p["type"] == "NON_CONSUMABLE"]
+    if owned != re.findall(r"ZONDER='([\w.]+)'", (ROOT.parent / "www/app.js").read_text(encoding="utf-8")):
+        problems.append("iap.json and www/app.js disagree about the no-ads purchase")
     for locale in app.get("locales", []):
         texts = json.loads((ROOT / "iap" / f"{locale}.json").read_text(encoding="utf-8"))
         for product in iap:

@@ -21,6 +21,7 @@ const icoon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 /* ---- Voortgang (blijft bewaard in deze browser) ---- */
 let S,bron=null;try{bron=JSON.parse(localStorage.getItem('slokop.save'))}catch(e){}
 S=Opslag.lees(bron);
+App.vrij=()=>Opslag.vrij(S);
 const bij=(k,n)=>Opslag.boek(S,k,n);
 const bewaar=()=>{const j=JSON.stringify(S);try{localStorage.setItem('slokop.save',j)}catch(e){}cloudStuur();return App.bewaar(j)};
 /* iCloud: samenvoegen met wat andere toestellen deden, en alleen sturen als er iets nieuws is */
@@ -36,13 +37,13 @@ const huidig=()=>{for(let i=0;i<TOTAAL;i++)if(!ster(i))return i;return TOTAAL-1}
 /* ---- Reclame: in de app een echt beloningsfilmpje (AdMob), op de website een herkenbare test ---- */
 const meld=x=>{$('meld').textContent=x;$('meld').classList.add('on');clearTimeout(meld.t);meld.t=setTimeout(()=>$('meld').classList.remove('on'),3500)};
 let kijkt=false;
-const Reclame={async beloning(klaar){if(kijkt)return;kijkt=true;
- if(App.native){$('wacht').hidden=false;try{(await App.beloning())?klaar():meld(t('Filmpje niet afgekeken, dus geen beloning.'))}catch(e){meld(t('Er is nu geen filmpje. Probeer het later nog eens.'))}$('wacht').hidden=true;kijkt=false;return}
+const Reclame={async beloning(klaar){if(kijkt)return;if(App.zonder)return klaar();kijkt=true;
+ if(App.native){$('wacht').hidden=false;try{if(await App.beloning()){bij('film',1);bewaar();klaar()}else meld(t('Filmpje niet afgekeken, dus geen beloning.'))}catch(e){meld(t('Er is nu geen filmpje. Probeer het later nog eens.'))}$('wacht').hidden=true;kijkt=false;return}
  let s=3;$('ad').hidden=false;$('adx').disabled=true;$('adx').textContent=t('Nog {0}',s);
  const tel=setInterval(()=>{if(--s>0)$('adx').textContent=t('Nog {0}',s);else{clearInterval(tel);$('adx').disabled=false;$('adx').textContent=t('Sluiten en beloning pakken');$('adx').focus()}},1000);
  $('adx').onclick=()=>{$('ad').hidden=true;kijkt=false;klaar()}}};
 /* ---- Gekochte munten: eerst bijschrijven en bewaren, dan pas afronden bij Apple ---- */
-const ontvang=async l=>{let n=0;for(const a of l){if(!App.PAKKET[a.product])continue;if(!(a.transactie in S.betaald)){S.betaald[a.transactie]=App.PAKKET[a.product];n++}
+const ontvang=async l=>{let n=0;for(const a of l){if(a.product===App.ZONDER){App.gekocht=true;n++;await App.afronden(a.transactie);continue}if(!App.PAKKET[a.product])continue;if(!(a.transactie in S.betaald)){S.betaald[a.transactie]=App.PAKKET[a.product];n++}
  await bewaar();await App.afronden(a.transactie)}return n};
 
 const boot=()=>{
@@ -176,8 +177,8 @@ const step=(dt,ix,iz)=>{klok+=dt;for(const k in aan)aan[k]=Math.max(0,aan[k]-dt)
  hud()};
 
 /* ---- Schermen ---- */
-const LAGEN=['kaart','pre','paused','win','lose','shop'];
-const toon=id=>{if(mode!=='play')los();for(const i of LAGEN)$(i).hidden=i!==id;if(id){$('say').classList.remove('on');sayT=0}if(id==='shop'&&terug==='kaart')$('kaart').hidden=false;$('hud').hidden=!(mode==='play'||mode==='pause');$('c').style.visibility=mode==='kaart'?'hidden':'';const f=id&&$(id).querySelector('.go');if(f&&id!=='kaart')f.focus({preventScroll:true})};
+const LAGEN=['kaart','pre','paused','win','lose','shop','gift'];
+const toon=id=>{if(mode!=='play')los();for(const i of LAGEN)$(i).hidden=i!==id;if(id){$('say').classList.remove('on');sayT=0}if(id==='shop'&&terug==='kaart'||id==='gift')$('kaart').hidden=false;$('cadeau').hidden=id!=='kaart'||!Opslag.cadeauKlaar(S);$('hud').hidden=!(mode==='play'||mode==='pause');$('c').style.visibility=mode==='kaart'?'hidden':'';const f=id&&$(id).querySelector('.go');if(f&&id!=='kaart')f.focus({preventScroll:true})};
 const sterren=n=>'<span class="ster" role="img" aria-label="'+t('{0} van 3 sterren',n)+'">'+[0,1,2].map(i=>`<svg viewBox="0 0 24 24"${i<n?' class="v"':''}><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg>`).join('')+'</span>';
 const munt=n=>'<i class="munt"></i>'+n;
 const X=i=>50+Math.sin(i*1.05+.4)*31,Y=i=>44+i*74;
@@ -189,10 +190,20 @@ const kaart=naar=>{mode='kaart';const nu=huidig();$('munten').innerHTML=munt(S.m
   <div class="pad"><b class="hier" aria-hidden="true" style="${X(c*3)>50?'left':'right'}:20px">${t(l.naam)}</b><svg viewBox="0 0 100 784" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>${pt.map(([x,y],n)=>{const i=b+n,o=open(i);return`<button class="knoop${i===nu&&!S.test?' nu':''}${n===9?' eind':''}" style="left:${x}%;top:${y}px" data-i="${i}"${o?'':' disabled'} aria-label="${t(o?'{0}, level {1}':'{0}, level {1}, nog dicht',t(l.naam),n+1)}">${n+1}${ster(i)?sterren(ster(i)):''}</button>`}).join('')}</div></section>`}).join('');
  $('test').checked=S.test;toon('kaart');const doel=$('landen').querySelector(`[data-i="${naar??nu}"]`);if(doel)$('kaart').scrollTop=doel.getBoundingClientRect().top-$('kaart').getBoundingClientRect().top+$('kaart').scrollTop-innerHeight*.55;maakPlaatjes()};
 let L=null;
-const pre=i=>{if(!open(i))return;L=levelInfo(Math.floor(i/PER_LAND),i%PER_LAND+1);kies.clear();bouwStad(L);reset();mode='pre';snap=true;
+const pre=i=>{if(!open(i))return;L=levelInfo(Math.floor(i/PER_LAND),i%PER_LAND+1);kies.clear();gratisOp=false;bouwStad(L);reset();mode='pre';snap=true;
  $('p-t').textContent=t('{0}, level {1}',t(land.naam),L.n);$('p-g').innerHTML=(lev.maat?[t('Groei tot <b>maat {0}</b>',lev.maat)]:Object.entries(lev.doel).map(([k,n])=>k==='top'?t('Slok <b>{0}</b> op',naam(land,k)[0]):`<b>${n}</b> ${naam(land,k)[n===1?0:1]}`)).map(x=>`<li>${x}</li>`).join('');$('p-u').hidden=i>0;preKracht();toon('pre')};
-const preKracht=()=>{$('p-s').textContent=t('Je hebt {0} de tijd',tijd(L.tijd+(kies.has('extra')?20:0)));$('p-k').innerHTML=['groter','extra'].filter(k=>k!=='groter'||!L.maat||L.s+2<L.maat-1).map(k=>`<button class="kracht" data-k="${k}" aria-pressed="${kies.has(k)}">${icoon(k)}<span>${t(KRACHT[k].t)}</span><b>${S.kracht[k]||munt(KRACHT[k].p)}</b></button>`).join('')};
+const preKracht=()=>{$('p-s').textContent=t('Je hebt {0} de tijd',tijd(L.tijd+(kies.has('extra')?20:0)));$('p-k').innerHTML=['groter','extra'].filter(k=>k!=='groter'||!L.maat||L.s+2<L.maat-1).map(k=>`<button class="kracht" data-k="${k}" aria-pressed="${kies.has(k)}">${icoon(k)}<span>${t(KRACHT[k].t)}</span><b>${S.kracht[k]||munt(KRACHT[k].p)}</b></button>`).join('');toonGratis()};
 $('p-k').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;if(kies.has(k))kies.delete(k);else{if(!S.kracht[k]&&!koop(k))return winkel('pre');kies.add(k)}preKracht()};
+// Gratis power-up voor een filmpje: alleen bij het bouwwerk (level 10) of als dit level al eens niet lukte, en één keer per poging
+const mislukt=new Set;let gratisOp=false;
+const gratis=()=>gratisOp||L.n!==PER_LAND&&!mislukt.has(L.i)?null:['groter','extra'].find(k=>!kies.has(k)&&(k!=='groter'||!L.maat||L.s+2<L.maat-1));
+const toonGratis=()=>{const k=gratis();$('p-a').hidden=!k;if(k)$('p-a').textContent=t(App.zonder?'Gratis: {0}':App.native?'Gratis met een filmpje: {0}':'Gratis met testreclame: {0}',t(KRACHT[k].t))};
+$('p-a').onclick=()=>Reclame.beloning(()=>{const k=gratis();if(mode!=='pre'||!k)return;gratisOp=true;bij(k,1);bewaar();kies.add(k);preKracht()});
+// Dagelijks cadeau
+const toonCadeau=()=>{const stap=S.cadeau.n%7;$('g-l').innerHTML=Opslag.CADEAUS.map((n,i)=>`<li class="${i<stap?'al':i===stap?'nu':''}">${t('Dag {0}',i+1)}<b>${munt(n)}${i===6?' + '+icoon('reus'):''}</b></li>`).join('');toon('gift')};
+const pak=keer=>{const w=Opslag.pakCadeau(S,keer);if(w){bewaar();cheer();App.juich();meld(t('Gekregen: {0}',t('{0} munten',w.munten)+(w.reus?' + '+w.reus+'× '+t(KRACHT.reus.t):'')))}const y=$('kaart').scrollTop;kaart();$('kaart').scrollTop=y};
+$('cadeau').onclick=()=>{wake();toonCadeau()};$('g-p').onclick=()=>pak(1);$('g-a').onclick=()=>Reclame.beloning(()=>pak(2));$('g-x').onclick=()=>toon('kaart');
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='kaart'&&$('gift').hidden&&$('shop').hidden)$('cadeau').hidden=!Opslag.cadeauKlaar(S)});
 const koop=k=>{if(S.munten<KRACHT[k].p)return false;bij('munten',-KRACHT[k].p);bij(k,1);bewaar();return true};
 const begin=()=>{wake();for(const k of kies)bij(k,-1);bewaar();reset();mode='play';hudS='';toon();hud();say(t(lev.maat?'Groei!':'Slok ze op!'),1.6)};
 let nieuw=0;
@@ -200,22 +211,27 @@ const win=()=>{mode='win';const i=L.i,p=left/L.tijd,n=p>=.4?3:p>=.18?2:1,oud=ste
  $('w-t').textContent=L.n===PER_LAND?t('{0} is op!',t(land.naam)):t('Level gehaald!');$('w-s').innerHTML=sterren(n);
  const vol=LANDEN[L.ci+1];$('w-p').innerHTML=(L.n===PER_LAND?vol?t('Volgende bestemming: {0}.',t(vol.naam))+' ':t('Je hebt de hele wereld opgeslokt.')+' ':'')+t('Nog {0} over. Je verdient {1}',tijd(left),munt(nieuw));
  $('w-n').hidden=i+1>=TOTAAL;$('w-a').hidden=false;cheer();toon('win');if(L.n===PER_LAND&&n>1)App.beoordeel()};
-const lose=()=>{mode='lose';$('l-g').innerHTML=doelen().map(x=>`<li>${x}</li>`).join('');$('l-x').hidden=verlengd;$('l-k').innerHTML=t('Voor {0}',munt(30));$('l-k').disabled=S.munten<30;tone(300,120,.5,.2,0,'triangle');toon('lose')};
+const lose=()=>{mode='lose';mislukt.add(L.i);$('l-g').innerHTML=doelen().map(x=>`<li>${x}</li>`).join('');$('l-x').hidden=verlengd;$('l-k').innerHTML=t('Voor {0}',munt(30));$('l-k').disabled=S.munten<30;tone(300,120,.5,.2,0,'triangle');toon('lose')};
 const verder=()=>{verlengd=true;left=20;mode='play';hudS='';toon();hud()};
 $('l-k').onclick=()=>{if(S.munten<30)return;bij('munten',-30);bewaar();verder()};$('l-a').onclick=()=>Reclame.beloning(verder);
 $('w-a').onclick=()=>Reclame.beloning(()=>{bij('munten',nieuw);bewaar();$('w-a').hidden=true;$('w-p').innerHTML=t('Verdubbeld! Je verdient samen {0}',munt(nieuw*2))});
 $('w-n').onclick=()=>L.n===PER_LAND?kaart(L.i+1):pre(L.i+1);
 for(const b of document.querySelectorAll('[data-kaart]'))b.onclick=()=>kaart(L?.i);for(const b of document.querySelectorAll('[data-opnieuw]'))b.onclick=()=>pre(L.i);
-const winkel=van=>{terug=van;$('s-m').innerHTML=munt(S.munten);$('s-l').innerHTML=Object.entries(KRACHT).map(([k,v])=>`<li>${icoon(k)}<div><b>${t(v.t)}</b><span>${t('{0}. Je hebt er {1}.',t(v.u),S.kracht[k])}</span></div><button data-k="${k}"${S.munten<v.p?' disabled':''} aria-label="${t('Koop {0} voor {1} munten',t(v.t),v.p)}">${munt(v.p)}</button></li>`).join('');toon('shop')};
-let pakketten=[];const toonPakketten=()=>{$('s-p').innerHTML=pakketten.map(p=>`<button data-id="${p.id}"><span>${munt(App.PAKKET[p.id])}</span><b></b></button>`).join('');[...$('s-p').children].forEach((b,i)=>b.lastChild.textContent=pakketten[i].prijs)};
-const haalOp=async()=>{try{if(await ontvang(await App.openstaand())){meld(t('Betaald. Je munten zijn bijgeschreven.'));ververs()}}catch(e){}};
-ververs=()=>{$('munten').innerHTML=munt(S.munten);if(!$('shop').hidden)winkel(terug);else if(mode==='kaart'&&!$('kaart').hidden){const y=$('kaart').scrollTop;kaart();$('kaart').scrollTop=y}};
-let koopt=false;$('s-p').onclick=async e=>{const id=e.target.closest('button')?.dataset.id;if(!id||koopt)return;koopt=true;$('wacht').hidden=false;try{const a=await App.koop(id);if(a.status==='gekocht'){await ontvang([a]);App.juich();meld(t('Betaald. Je munten zijn bijgeschreven.'));ververs()}else if(a.status==='wacht')meld(t('De aankoop wacht nog op goedkeuring.'))}catch(err){meld(t('De aankoop is niet gelukt.'))}$('wacht').hidden=true;koopt=false};
+const winkel=van=>{terug=van;$('s-m').innerHTML=munt(S.munten);$('s-l').innerHTML=Object.entries(KRACHT).map(([k,v])=>`<li>${icoon(k)}<div><b>${t(v.t)}</b><span>${t('{0}. Je hebt er {1}.',t(v.u),S.kracht[k])}</span></div><button data-k="${k}"${S.munten<v.p?' disabled':''} aria-label="${t('Koop {0} voor {1} munten',t(v.t),v.p)}">${munt(v.p)}</button></li>`).join('');toonPakketten();toon('shop')};
+let pakketten=[];const toonPakketten=()=>{const z=pakketten.find(p=>p.id===App.ZONDER),munten=pakketten.filter(p=>p!==z);$('s-z').hidden=!z||App.zonder;if(z)$('s-zp').textContent=z.prijs;$('s-zj').hidden=!App.zonder;$('s-h').hidden=!App.native||App.gekocht;{const v=$('s-v'),q=Opslag.VRIJ,f=Opslag.films(S);v.hidden=!App.native||App.zonder;v.disabled=!Opslag.kanVrij(S);v.textContent=f>=q.films?t('Of speel het vrij met {0} munten',q.munten):t('Vrijspelen: {0} munten en {1} filmpjes (je hebt er {2} gekeken)',q.munten,q.films,f)}
+ if(App.zonder){const o=Opslag.gratisOver(S);$('s-a').disabled=!o;$('s-a').textContent=o?t('40 munten gratis (vandaag nog {0}×)',o):t('Morgen zijn er weer gratis munten')}else $('s-a').disabled=false;
+ $('s-p').innerHTML=munten.map(p=>`<button data-id="${p.id}"><span>${munt(App.PAKKET[p.id])}</span><b></b></button>`).join('');[...$('s-p').children].forEach((b,i)=>b.lastChild.textContent=munten[i].prijs)};
+const haalOp=async()=>{try{const had=App.zonder,l=await App.openstaand(),n=await ontvang(l);await App.bezit();if(n&&l.some(a=>a.product!==App.ZONDER))meld(t('Betaald. Je munten zijn bijgeschreven.'));if(n||had!==App.zonder){appKlaar();ververs()}}catch(e){}};
+ververs=()=>{$('munten').innerHTML=munt(S.munten);if(!$('shop').hidden)winkel(terug);else if(mode==='kaart'&&$('gift').hidden&&!$('kaart').hidden){const y=$('kaart').scrollTop;kaart();$('kaart').scrollTop=y}};
+let koopt=false;const kopen=async id=>{if(!id||koopt)return;koopt=true;$('wacht').hidden=false;try{const a=await App.koop(id);if(a.status==='gekocht'){await ontvang([a]);App.juich();meld(t(id===App.ZONDER?'Zonder reclame staat aan. Bedankt!':'Betaald. Je munten zijn bijgeschreven.'));appKlaar();ververs()}else if(a.status==='wacht')meld(t('De aankoop wacht nog op goedkeuring.'))}catch(err){meld(t('De aankoop is niet gelukt.'))}$('wacht').hidden=true;koopt=false};
+$('s-p').onclick=e=>kopen(e.target.closest('button')?.dataset.id);$('s-z').onclick=()=>kopen(App.ZONDER);
+$('s-v').onclick=()=>{if(!Opslag.speelVrij(S))return;bewaar();App.juich();cheer();meld(t('Zonder reclame staat aan. Bedankt!'));appKlaar();ververs()};
+$('s-h').onclick=async()=>{if(koopt)return;koopt=true;$('wacht').hidden=false;try{meld(t(await App.herstel()?'Zonder reclame staat aan. Bedankt!':'Er is geen eerdere aankoop gevonden.'));appKlaar();ververs()}catch(e){meld(t('Herstellen is niet gelukt.'))}$('wacht').hidden=true;koopt=false};
 addEventListener('globbleAankoop',haalOp);
 $('taal').value=TAAL;$('taal').onchange=e=>{try{localStorage.setItem('globble.taal',e.target.value)}catch(_){}location.reload()};$('keuze').onclick=()=>App.privacyKeuze();
-const appKlaar=bekend=>{for(const[i,a,b]of[['w-a','Verdubbel je munten met testreclame','Verdubbel je munten met een filmpje'],['l-a','Testreclame kijken','Filmpje kijken'],['s-a','Testreclame kijken: 40 munten','Filmpje kijken: 40 munten']])$(i).textContent=t(App.native?b:a);$('testrij').hidden=!App.test;if(bekend&&!App.test)S.test=false;$('keuze').hidden=!App.privacyKnop};
+const appKlaar=bekend=>{for(const[i,a,b,z]of[['w-a','Verdubbel je munten met testreclame','Verdubbel je munten met een filmpje','Verdubbel je munten'],['l-a','Testreclame kijken','Filmpje kijken','Gratis doorspelen'],['s-a','Testreclame kijken: 40 munten','Filmpje kijken: 40 munten','40 munten gratis'],['g-a','Dubbel cadeau met testreclame','Dubbel cadeau met een filmpje','Dubbel cadeau']])$(i).textContent=t(App.zonder?z:App.native?b:a);toonPakketten();$('testrij').hidden=!App.test;if(bekend&&!App.test)S.test=false;$('keuze').hidden=!App.privacyKnop};
 $('s-l').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k&&koop(k)){tone(700,1100,.12,.15);winkel(terug)}};
-$('s-a').onclick=()=>Reclame.beloning(()=>{bij('munten',40);bewaar();winkel(terug)});$('s-x').onclick=()=>terug==='pre'?(preKracht(),toon('pre')):kaart();
+$('s-a').onclick=()=>Reclame.beloning(()=>{if(App.zonder&&!Opslag.neemGratis(S))return;bij('munten',40);bewaar();winkel(terug)});$('s-x').onclick=()=>terug==='pre'?(preKracht(),toon('pre')):kaart();
 $('winkel').onclick=()=>{wake();winkel('kaart')};$('landen').onclick=e=>{const b=e.target.closest('.knoop');if(b){wake();pre(+b.dataset.i)}};
 $('test').onchange=e=>{S.test=e.target.checked;bewaar();const s=$('kaart').scrollTop;kaart();$('kaart').scrollTop=s};
 $('p-go').onclick=begin;
@@ -276,7 +292,7 @@ cv.addEventListener('webglcontextlost',()=>pause());cv.addEventListener('webglco
 
 /* ---- Een lopend level overleeft een nieuwe versie van de pagina ---- */
 if(App.native){App.test=false}appKlaar(!App.native);
-App.startReclame().then(()=>{appKlaar(true);ververs()});App.producten().then(p=>{pakketten=p;toonPakketten()});cloudHaal().then(haalOp);
+App.bezit().then(()=>App.startReclame()).then(()=>{appKlaar(true);ververs()});App.producten().then(p=>{pakketten=p;toonPakketten()});cloudHaal().then(haalOp);
 const hot=self.claude?.hot;
 hot?.snapshot?.(()=>mode==='play'||mode==='pause'?{i:L.i,c:objs.length,pts,lvl,left,hx,hz,tel,verlengd,e:objs.flatMap((o,i)=>o.s?[i]:[])}:{});
 const start=d=>{$('laad').hidden=true;if(d&&d.i>=0&&d.i<TOTAAL&&open(d.i)){pre(d.i);if(objs.length===d.c){({pts,lvl,left,hx,hz,tel,verlengd}=d);R=RAD[lvl];for(const i of d.e)gone(objs[i]);mode='pause';hudS='';hud();draw(0);toon('paused')}}else kaart();requestAnimationFrame(frame)};

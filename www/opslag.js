@@ -4,15 +4,17 @@
 const Opslag=(()=>{
 const BASIS={munten:100,groter:2,extra:2,stop:2,magneet:2,reus:2,vrij:0},KRACHTEN=['groter','extra','stop','magneet','reus'];
 const getal=x=>Number.isFinite(x)&&x>0?Math.floor(x):0,som=(S,k)=>Object.values(S.boek).reduce((a,b)=>a+(b[k]?b[k][0]-b[k][1]:0),0);
-const saldo=(S,k)=>Math.max(0,BASIS[k]+som(S,k)+(k==='munten'?Object.values(S.betaald).reduce((a,n)=>a+n,0):0));
+// Startpakket: staat onder een vaste sleutel in betaald, zodat herstellen of een tweede toestel het nooit dubbel geeft
+const START={munten:1000,aantal:3},geefStart=S=>{if(S.betaald.startpakket)return false;S.betaald.startpakket=START.munten;S.skins.diamant=1;return true};
+const saldo=(S,k)=>Math.max(0,BASIS[k]+som(S,k)+(k==='munten'?Object.values(S.betaald).reduce((a,n)=>a+n,0):k!=='vrij'&&S.betaald.startpakket?START.aantal:0));
 const boek=(S,k,n)=>{const b=S.boek[S.toestel]=S.boek[S.toestel]||{},r=b[k]=b[k]||[0,0];r[n>0?0:1]+=Math.abs(n)};
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 // maakt van alles wat ooit bewaard is (ook de eerste versie, en kapotte gegevens) een geldige voortgang
-const lees=(o,toestel)=>{o=obj(o);const S={v:2,toestel:toestel||o.toestel||Math.random().toString(36).slice(2,12),ster:{},boek:{},betaald:{},cadeau:{n:0,dag:''},gratis:{n:0,dag:''},skins:{},skin:'klassiek',test:!!o.test,geluid:o.geluid!==false};
+const lees=(o,toestel)=>{o=obj(o);const S={v:2,toestel:toestel||o.toestel||Math.random().toString(36).slice(2,12),ster:{},boek:{},betaald:{},cadeau:{n:0,dag:''},gratis:{n:0,dag:''},skins:{},skin:'klassiek',effect:'fx-geen',test:!!o.test,geluid:o.geluid!==false};
  for(const[k,n]of Object.entries(obj(o.ster)))if(getal(n))S.ster[k]=Math.min(3,getal(n));
  if(o.v===2){for(const[d,b]of Object.entries(obj(o.boek))){S.boek[d]={};for(const k in BASIS)if(Array.isArray(b?.[k]))S.boek[d][k]=[getal(b[k][0]),getal(b[k][1])]}for(const[x,n]of Object.entries(obj(o.betaald)))S.betaald[x]=getal(n)}
  else{for(const k in BASIS){const n=k==='munten'?o.munten:obj(o.kracht)[k];if(Number.isFinite(n)&&n!==BASIS[k])boek(S,k,Math.max(0,Math.floor(n))-BASIS[k])}if(Array.isArray(o.betaald))for(const x of o.betaald)S.betaald[x]=0}
- for(const[k,n]of Object.entries(obj(o.skins)))if(n)S.skins[k]=1;if(typeof o.skin==='string'&&S.skins[o.skin])S.skin=o.skin;
+ for(const[k,n]of Object.entries(obj(o.skins)))if(n)S.skins[k]=1;if(typeof o.skin==='string'&&(S.skins[o.skin]||/^land-/.test(o.skin)))S.skin=o.skin;if(typeof o.effect==='string'&&S.skins[o.effect])S.effect=o.effect;
  {const g=obj(o.gratis);S.gratis={n:getal(g.n),dag:String(g.dag||'')}}
  {const c=obj(o.cadeau);S.cadeau={n:getal(c.n),dag:/^\d{4}-\d\d-\d\d$/.test(c.dag)?c.dag:''}}
  Object.defineProperty(S,'munten',{get:()=>saldo(S,'munten')});Object.defineProperty(S,'kracht',{get:()=>Object.fromEntries(KRACHTEN.map(k=>[k,saldo(S,k)]))});return S};
@@ -34,6 +36,8 @@ const GRATIS=5,gratisOver=(S,nu=new Date)=>S.gratis.dag===datum(nu)?Math.max(0,G
 const VRIJ=10000,vrij=S=>saldo(S,'vrij')>0,kanVrij=S=>!vrij(S)&&S.munten>=VRIJ;
 const speelVrij=S=>{if(!kanVrij(S))return false;boek(S,'munten',-VRIJ);boek(S,'vrij',1);return true};
 // skins: gekochte staan in iCloud, welke je draagt kies je per toestel
-const heeftSkin=(S,s)=>!s.prijs||!!S.skins[s.id],koopSkin=(S,s)=>{if(heeftSkin(S,s)||S.munten<s.prijs)return false;boek(S,'munten',-s.prijs);S.skins[s.id]=1;return true};
-return{heeftSkin,koopSkin,VRIJ,vrij,kanVrij,speelVrij,gratisOver,neemGratis,CADEAUS,cadeauKlaar,pakCadeau,lees,boek,voegToe,cloud,BASIS}})();
+const landSter=(S,naam)=>{let n=0;for(let i=1;i<=10;i++)n+=S.ster[naam+'-'+i]||0;return n};
+const PAK={prijs:900,aantal:5},koopPak=S=>{if(S.munten<PAK.prijs)return false;boek(S,'munten',-PAK.prijs);for(const k of KRACHTEN)boek(S,k,PAK.aantal);return true};
+const heeftSkin=(S,s)=>s.land!==undefined?landSter(S,s.naam)>=30:!s.prijs&&!s.pakket||!!S.skins[s.id],koopSkin=(S,s)=>{if(heeftSkin(S,s)||s.pakket||s.land!==undefined||S.munten<s.prijs)return false;boek(S,'munten',-s.prijs);S.skins[s.id]=1;return true};
+return{START,geefStart,landSter,PAK,koopPak,heeftSkin,koopSkin,VRIJ,vrij,kanVrij,speelVrij,gratisOver,neemGratis,CADEAUS,cadeauKlaar,pakCadeau,lees,boek,voegToe,cloud,BASIS}})();
 if(typeof module!=='undefined')module.exports=Opslag;

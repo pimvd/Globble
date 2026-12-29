@@ -150,7 +150,7 @@ public class GlobbleNativePlugin: CAPPlugin, CAPBridgedPlugin {
             guard AppStore.canMakePayments, let lijst = try? await Product.products(for: ids) else {
                 return call.resolve(["producten": []])
             }
-            call.resolve(["producten": lijst.map { ["id": $0.id, "prijs": $0.displayPrice] }])
+            call.resolve(["producten": lijst.map { ["id": $0.id, "prijs": $0.displayPrice, "bedrag": NSDecimalNumber(decimal: $0.price).doubleValue] }])
         }
     }
 

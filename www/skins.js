@@ -33,3 +33,26 @@ return[
 ['wereld','Wereldreiziger',5000,['#5fc4f0','#0b2a5a'],.12,()=>{const klein=(naam,h,a)=>{const g=Vorm.merge(Vorm.top[naam]());g.computeBoundingBox();const z=h/g.boundingBox.max.y;return Vorm.top[naam]().map(p=>(p.g.scale(z,z,z),p.g.translate(1.13,.11,0),p.g.rotateY(a),p))};
  return[buis('#2f8fd0',1.13,.14),...rond(9,i=>bol(.13,i%3?'#5cbf4a':'#e6c878',1.13+.04*(i%2),.075,0,[.9,.55,1.5])),...[['eiffel',.62],['bigben',.55],['pisa',.45],['vrijheid',.55],['taj',.34],['dom',.58]].flatMap(([n,h],i)=>klein(n,h,i*PI/3+.3))]}]
 ].map(([id,naam,prijs,wand,draai,rand])=>({id,naam,prijs,wand,draai,rand}))})();
+// Landskins: niet te koop, je krijgt ze voor 30 sterren in dat land. Rand in de kleuren van het land, met zijn voorwerpen en bouwwerk.
+const LANDSKINS=!self.THREE?[]:LANDEN.map((l,ci)=>({id:'land-'+l.naam,naam:l.naam,land:ci,prijs:0,draai:0,wand:[l.bg,'#'+new THREE.Color(l.bg).multiplyScalar(.28).getHexString()],rand(){
+ const T=THREE,PI=Math.PI,uit=[],zet=(delen,maat,hoog,hoek,r)=>{const g=Vorm.merge(delen);g.computeBoundingBox();const b=g.boundingBox,z=hoog?maat/b.max.y:maat/Math.max(b.max.x-b.min.x,b.max.z-b.min.z,b.max.y);g.dispose();for(const p of delen){p.g.scale(z,z,z);p.g.translate(Math.cos(hoek)*r,.09,Math.sin(hoek)*r);uit.push(p)}};
+ const kl=[...new Set(l.rand)].slice(0,4);for(let i=0;i<24;i++)uit.push(Vorm.mk(new T.TorusGeometry(1.12,.13,8,3,PI/12),kl[i%kl.length],0,0,0,-PI/2,0,i*PI/12));
+ for(let i=0;i<9;i++){const[m,,,c]=l.klein[i%3];zet(Vorm.klein[m](c?c[i%c.length]:0),.27,false,-PI/2+(i+1)*PI*2/10,1.13)}
+ zet(Vorm.top[l.top[0]](),.62,true,-PI/2,1.17);return uit}}));
+
+// Slokeffecten: wat er opspringt als je iets opslokt. [sleutel, naam, prijs, kleuren, vorm, zwaartekracht, spreiding, draaien, levensduur]
+const EFFECTEN=!self.THREE?[]:(()=>{const T=THREE,plat=p=>new T.ShapeGeometry(new T.Shape(p.map(q=>new T.Vector2(...q)))),V={
+ snipper:()=>new T.PlaneGeometry(.9,.5),bel:()=>new T.RingGeometry(.36,.5,18),
+ hart:()=>{const s=new T.Shape;s.moveTo(0,-.5);s.bezierCurveTo(-.9,.05,-.5,.65,0,.25);s.bezierCurveTo(.5,.65,.9,.05,0,-.5);return new T.ShapeGeometry(s,8)},
+ ster:()=>plat(Array.from({length:10},(_,i)=>{const r=i%2?.23:.55,a=i*Math.PI/5+Math.PI/2;return[Math.cos(a)*r,Math.sin(a)*r]})),
+ blad:()=>{const s=new T.Shape;s.moveTo(0,-.55);s.quadraticCurveTo(-.55,.1,0,.55);s.quadraticCurveTo(.55,.1,0,-.55);return new T.ShapeGeometry(s,6)},
+ vlok:()=>Vorm.merge([0,1,2].map(i=>Vorm.mk(new T.PlaneGeometry(1,.13),'#ffffff',0,0,0,0,0,i*Math.PI/3))),
+ vonk:()=>plat([[0,-.6],[.12,0],[0,.6],[-.12,0]]),
+ noot:()=>Vorm.merge([Vorm.mk(new T.CircleGeometry(.22,10),'#ffffff',-.15,-.35,0),Vorm.mk(new T.PlaneGeometry(.09,.9),'#ffffff',.03,.08,0),Vorm.mk(new T.PlaneGeometry(.36,.16),'#ffffff',.18,.46,0,0,0,-.35)])};
+ return[['geen','Geen',0,[],'bel',0,0,0,0],['confetti','Confetti',150,['#e8352e','#ffd034','#2f74e0','#4cbf4a','#ff7eb3'],'snipper',7,1.1,9,1],['bubbels','Bubbels',250,['#ffffff','#bff0ff','#7fd4ff'],'bel',-1.2,.7,0,1.2],['hartjes','Hartjes',350,['#ff4d79','#ff8fb0','#e0244f'],'hart',-.4,.8,.8,1.1],['sterren','Sterretjes',450,['#ffd034','#fff1a8','#ff9f1c'],'ster',4,1.1,4,1],
+ ['blaadjes','Bloesem',600,['#ffc6da','#ff9fc0','#ffffff'],'blad',1.2,1,3,1.4],['sneeuw','Sneeuw',750,['#ffffff','#d8f3ff','#a9dcff'],'vlok',1,1,1.5,1.4],['vonken','Vonken',900,['#ffb52e','#ff5a14','#fff1a8'],'vonk',9,1.7,14,.7],['muziek','Muzieknoten',1200,['#17357a','#8b4fe0','#e8352e'],'noot',-.8,.8,.6,1.2]
+ ].map(([id,naam,prijs,kleur,vorm,val,spreid,tol,leef])=>({id:'fx-'+id,naam,prijs,kleur,vorm:V[vorm],val,spreid,tol,leef}))})();
+
+// Alleen in het startpakket, dus alleen in de app
+if(self.THREE&&App.native)SKINS.push({id:'diamant',naam:'Diamant',prijs:0,pakket:true,draai:.2,wand:['#d9fbff','#4a2fb0'],rand(){const T=THREE,PI=Math.PI,uit=[Vorm.mk(new T.TorusGeometry(1.08,.075,8,56),'#ffc21f',0,0,0,-PI/2)];
+ for(let i=0;i<14;i++){const a=i*PI/7,g=Math.cos(a)*1.12,h=Math.sin(a)*1.12,z=i%2?.1:.15,k=['#bff6ff','#ffffff','#8fe0ff'][i%3];uit.push(Vorm.mk(new T.CylinderGeometry(z*.55,z,z*.5,6),k,g,.07+z*1.35,h),Vorm.mk(new T.ConeGeometry(z,z*1.2,6),'#7fd4f5',g,.07+z*.5,h,PI))}return uit}});

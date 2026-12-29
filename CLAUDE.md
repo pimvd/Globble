@@ -18,7 +18,7 @@
 - `www/landen.js`: per land de kleuren, voorwerpen, huizen en het beroemde bouwwerk.
 - `www/levels.js`: soorten levels en de tijdslimiet.
 - `www/tijden.js`: gegenereerd, niet met de hand aanpassen.
-- `www/skins.js`: 20 skins voor het gat, te koop met munten. Sleutels nooit wijzigen, want die staan in de voortgang.
+- `www/skins.js`: 20 skins voor het gat en 8 slokeffecten (munten), 19 landskins (30 sterren in een land) en de skin van het startpakket. Sleutels nooit wijzigen, want die staan in de voortgang.
 - `www/opslag.js`: bewaren, oude gegevens omzetten en samenvoegen.
 - `www/taal.js`: Engelse vertaling. Elke tekst loopt via `t('Nederlandse tekst')`.
 - `www/spel.js`: stad bouwen, spelregels, schermen, winkel en beeld.

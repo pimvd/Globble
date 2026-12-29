@@ -77,8 +77,8 @@ def main() -> int:
     if game != {p["product_id"]: p["reference_name"].split()[0] for p in iap if p["type"] == "CONSUMABLE"}:
         problems.append("iap.json and www/app.js sell different coin packs")
     owned = [p["product_id"] for p in iap if p["type"] == "NON_CONSUMABLE"]
-    if owned != re.findall(r"ZONDER='([\w.]+)'", (ROOT.parent / "www/app.js").read_text(encoding="utf-8")):
-        problems.append("iap.json and www/app.js disagree about the no-ads purchase")
+    if owned != re.findall(r"(?:ZONDER|START)='([\w.]+)'", (ROOT.parent / "www/app.js").read_text(encoding="utf-8")):
+        problems.append("iap.json and www/app.js disagree about the one-time purchases")
     for locale in app.get("locales", []):
         texts = json.loads((ROOT / "iap" / f"{locale}.json").read_text(encoding="utf-8"))
         for product in iap:

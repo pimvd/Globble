@@ -7,7 +7,7 @@
       "reference_name": "500 coins",
       "type": "CONSUMABLE",
       "base_price": "1.99",
-      "review_note": "Consumable coins for power-ups in the game. Open the shop with the button at the top right of the world map. Coins can also be earned by playing.",
+      "review_note": "Consumable coins for power-ups and cosmetic items in the game. Open the shop at the top right of the world map and choose the Coins tab. Coins can also be earned by playing.",
       "review_screenshot": "iap/winkel.png"
     },
     {
@@ -16,7 +16,7 @@
       "reference_name": "1500 coins",
       "type": "CONSUMABLE",
       "base_price": "4.99",
-      "review_note": "Consumable coins for power-ups in the game. Open the shop with the button at the top right of the world map. Coins can also be earned by playing.",
+      "review_note": "Consumable coins for power-ups and cosmetic items in the game. Open the shop at the top right of the world map and choose the Coins tab. Coins can also be earned by playing.",
       "review_screenshot": "iap/winkel.png"
     },
     {
@@ -25,7 +25,7 @@
       "reference_name": "4000 coins",
       "type": "CONSUMABLE",
       "base_price": "9.99",
-      "review_note": "Consumable coins for power-ups in the game. Open the shop with the button at the top right of the world map. Coins can also be earned by playing.",
+      "review_note": "Consumable coins for power-ups and cosmetic items in the game. Open the shop at the top right of the world map and choose the Coins tab. Coins can also be earned by playing.",
       "review_screenshot": "iap/winkel.png"
     },
     {
@@ -34,7 +34,16 @@
       "reference_name": "No ads",
       "type": "NON_CONSUMABLE",
       "base_price": "6.99",
-      "review_note": "One-time purchase. All ads in the game are optional rewarded videos; after this purchase every reward is given right away without a video, and no ads are loaded. Open the shop at the top right of the world map. 'Restore purchases' is at the bottom of the shop.",
+      "review_note": "One-time purchase. All ads in the game are optional rewarded videos; after this purchase every reward is given right away without a video, and no ads are loaded. Open the shop at the top right of the world map and choose the Coins tab; 'Restore purchases' is at the bottom.",
+      "review_screenshot": "iap/winkel.png"
+    },
+    {
+      "key": "startpakket",
+      "product_id": "com.pvd.globble.startpakket",
+      "reference_name": "Starter pack",
+      "type": "NON_CONSUMABLE",
+      "base_price": "2.99",
+      "review_note": "One-time purchase with 1000 coins, 3 of each of the five power-ups and the exclusive Diamond skin. Open the shop at the top right of the world map and choose the Coins tab. Can be restored with 'Restore purchases' in the same tab.",
       "review_screenshot": "iap/winkel.png"
     }
   ]

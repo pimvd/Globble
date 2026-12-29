@@ -24,7 +24,7 @@ In GitHub, Settings → Secrets and variables → Actions:
 1. **AdMob:** maak een account, een iOS-app en een advertentieblok *Rewarded*. Vervang in `ios/App/App/Info.plist` de waarden van `GADApplicationIdentifier` en `GlobbleRewardedAdUnit`. Met eigen ID's verdwijnt de testmodus vanzelf. Klik nooit op je eigen echte advertenties.
 2. **Toestemming:** maak in AdMob onder *Privacy & messaging* het Europese toestemmingsbericht aan. Zonder dat bericht krijgen Europese spelers geen filmpjes.
 3. **app-ads.txt:** zet de regel die AdMob geeft op `https://vandijkcloud.nl/app-ads.txt`.
-4. **Munten:** de overeenkomst voor betaalde apps moet actief zijn. Start daarna de release-workflow met `push_iap`. Koppel de drie muntpakketten en *No Ads* (€6,99) bij de eerste inzending aan de versie. Prijzen en teksten staan in `AppStore/iap.json` en `AppStore/iap/`.
+4. **Munten:** de overeenkomst voor betaalde apps moet actief zijn. Start daarna de release-workflow met `push_iap`. Koppel de drie muntpakketten en *No Ads* (€6,99) en *Starter Pack* (€2,99) bij de eerste inzending aan de versie. Prijzen en teksten staan in `AppStore/iap.json` en `AppStore/iap/`.
 5. **Winkelteksten:** vul eerst de App Review-contactgegevens in, anders loopt fastlane vast. Start daarna met `push_metadata`.
 6. **Website:** zie hieronder. Zonder werkende privacypagina keurt Apple de app af.
 7. **Met de hand in App Store Connect:** subcategorieën (Casual, Puzzle), leeftijdsvragenlijst (geen geweld, gokken of chat; wel *advertenties* en aankopen) en App Privacy, zie hieronder. Kies niet de categorie *Kids*: daar gelden strenge regels voor reclame.
@@ -39,7 +39,7 @@ In GitHub, Settings → Secrets and variables → Actions:
 Doelen: Third-Party Advertising en Analytics. Google zegt niet of dit "linked" of "tracking" is; bepaal dat met Apple's uitleg. De app vraagt geen trackingtoestemming en vraagt alleen niet-gepersonaliseerde advertenties aan. iCloud telt niet mee: die gegevens staan in het account van de speler en wij kunnen er niet bij.
 
 ## Notities voor App Review (plakken)
-> Drag anywhere to move the hole. Swallow objects to grow and reach the goal before time runs out. No sign-in needed. Rewarded videos are always optional and only start after the player taps a button. Coin packs are consumables and No Ads is a one-time purchase that gives every reward without a video, in the shop at the top right of the map. Progress syncs through iCloud key-value storage.
+> Drag anywhere to move the hole. Swallow objects to grow and reach the goal before time runs out. No sign-in needed. Rewarded videos are always optional and only start after the player taps a button. Coin packs are consumables and No Ads and Starter Pack are one-time purchases that can be restored, in the Coins tab of the shop at the top right of the map. Progress syncs through iCloud key-value storage.
 
 ## Versie verhogen
 Pas `MARKETING_VERSION` (twee keer) aan in `ios/App/App.xcodeproj/project.pbxproj`. Het buildnummer is het aantal commits.

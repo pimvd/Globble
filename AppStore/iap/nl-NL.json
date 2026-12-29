@@ -14,5 +14,9 @@
   "zonderreclame": {
     "name": "Zonder reclame",
     "description": "Alle beloningen, zonder filmpjes te kijken"
+  },
+  "startpakket": {
+    "name": "Startpakket",
+    "description": "1000 munten, power-ups en een unieke skin"
   }
 }

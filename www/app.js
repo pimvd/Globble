@@ -8,7 +8,9 @@ const PAKKET={'com.pvd.globble.munten.klein':500,'com.pvd.globble.munten.midden'
 let vorige=0;
 // eenmalige aankoop: alle beloningen zonder filmpje
 const ZONDER='com.pvd.globble.zonderreclame';
-return{native,PAKKET,ZONDER,gekocht:false,vrij:()=>false,get zonder(){return this.gekocht||this.vrij()},test:!native&&location.hostname!=='vandijkcloud.nl',privacyKnop:false,
+// eenmalig te koop: munten, power-ups en de skin Diamant (zie Opslag.START)
+const START='com.pvd.globble.startpakket';
+return{native,PAKKET,ZONDER,START,gekocht:false,start:false,vrij:()=>false,get zonder(){return this.gekocht||this.vrij()},test:!native&&location.hostname!=='vandijkcloud.nl',privacyKnop:false,
  tik:s=>{const n=performance.now();if(n-vorige>70){vorige=n;tik('impact',{style:s})}},juich:()=>tik('notification',{type:'SUCCESS'}),
  laad:async()=>{if(!native)return{};const r=await roep('laad').catch(()=>({}));let json=null;try{json=JSON.parse(r.json||'null')}catch(e){}return{json,toestel:r.toestel}},
  // undefined: iCloud niet bereikbaar, null: nog leeg
@@ -19,7 +21,8 @@ return{native,PAKKET,ZONDER,gekocht:false,vrij:()=>false,get zonder(){return thi
  // geeft true als het filmpje is afgekeken, false als het te vroeg dicht ging; gooit een fout als er geen filmpje is
  beloning:async()=>(await roep('beloning')).verdiend,
  privacyKeuze:()=>roep('privacyKeuze').catch(()=>{}),
- producten:async()=>{if(!native)return[];try{return(await roep('producten',{ids:[...Object.keys(PAKKET),ZONDER]})).producten.filter(p=>PAKKET[p.id]||p.id===ZONDER).sort((a,b)=>(PAKKET[a.id]||0)-(PAKKET[b.id]||0))}catch(e){return[]}},
- async bezit(){if(native)try{this.gekocht=(await roep('bezit')).ids.includes(ZONDER)}catch(e){}},
- async herstel(){return this.gekocht=(await roep('herstel')).ids.includes(ZONDER)},
+ producten:async()=>{if(!native)return[];try{return(await roep('producten',{ids:[...Object.keys(PAKKET),ZONDER,START]})).producten.filter(p=>PAKKET[p.id]||p.id===ZONDER||p.id===START).sort((a,b)=>(PAKKET[a.id]||0)-(PAKKET[b.id]||0))}catch(e){return[]}},
+ async bezit(){if(native)try{this.eigen((await roep('bezit')).ids)}catch(e){}},
+ async herstel(){this.eigen((await roep('herstel')).ids);return this.gekocht||this.start},
+ eigen(ids){this.gekocht=ids.includes(ZONDER);this.start=ids.includes(START)},
  koop:id=>roep('koop',{id}),openstaand:async()=>native?(await roep('openstaand')).aankopen:[],afronden:transactie=>roep('afronden',{transactie})}})();

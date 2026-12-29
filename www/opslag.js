@@ -2,7 +2,7 @@
 // zonder munten dubbel te tellen of kwijt te raken: per toestel staat er wat erbij kwam en eraf ging.
 // Samenvoegen neemt per regel het hoogste getal; volgorde en herhaling maken dus niet uit.
 const Opslag=(()=>{
-const BASIS={munten:100,groter:2,extra:2,stop:2,magneet:2,reus:2,film:0,vrij:0},KRACHTEN=['groter','extra','stop','magneet','reus'];
+const BASIS={munten:100,groter:2,extra:2,stop:2,magneet:2,reus:2,vrij:0},KRACHTEN=['groter','extra','stop','magneet','reus'];
 const getal=x=>Number.isFinite(x)&&x>0?Math.floor(x):0,som=(S,k)=>Object.values(S.boek).reduce((a,b)=>a+(b[k]?b[k][0]-b[k][1]:0),0);
 const saldo=(S,k)=>Math.max(0,BASIS[k]+som(S,k)+(k==='munten'?Object.values(S.betaald).reduce((a,n)=>a+n,0):0));
 const boek=(S,k,n)=>{const b=S.boek[S.toestel]=S.boek[S.toestel]||{},r=b[k]=b[k]||[0,0];r[n>0?0:1]+=Math.abs(n)};
@@ -29,8 +29,8 @@ const cadeauKlaar=(S,nu=new Date)=>{const c=S.cadeau.dag,morgen=new Date(nu);mor
 const pakCadeau=(S,keer=1,nu=new Date)=>{if(!cadeauKlaar(S,nu))return null;const stap=S.cadeau.n%7,w={munten:CADEAUS[stap]*keer,reus:stap===6?keer:0};S.cadeau={n:S.cadeau.n+1,dag:datum(nu)};boek(S,'munten',w.munten);if(w.reus)boek(S,'reus',w.reus);return w};
 // Zonder reclame zijn de munten in de winkel gratis, maar hooguit vijf keer per dag.
 const GRATIS=5,gratisOver=(S,nu=new Date)=>S.gratis.dag===datum(nu)?Math.max(0,GRATIS-S.gratis.n):GRATIS,neemGratis=(S,nu=new Date)=>{const o=gratisOver(S,nu);if(o)S.gratis={dag:datum(nu),n:GRATIS-o+1};return o>0};
-// "Zonder reclame" vrijspelen: zoveel echte filmpjes afgekeken en zoveel munten betalen (film = aantal filmpjes, vrij = vrijgespeeld)
-const VRIJ={munten:5000,films:300},vrij=S=>saldo(S,'vrij')>0,films=S=>saldo(S,'film'),kanVrij=S=>!vrij(S)&&films(S)>=VRIJ.films&&S.munten>=VRIJ.munten;
-const speelVrij=S=>{if(!kanVrij(S))return false;boek(S,'munten',-VRIJ.munten);boek(S,'vrij',1);return true};
-return{VRIJ,vrij,films,kanVrij,speelVrij,gratisOver,neemGratis,CADEAUS,cadeauKlaar,pakCadeau,lees,boek,voegToe,cloud,BASIS}})();
+// "Zonder reclame" vrijspelen voor zoveel munten (vrij = vrijgespeeld)
+const VRIJ=10000,vrij=S=>saldo(S,'vrij')>0,kanVrij=S=>!vrij(S)&&S.munten>=VRIJ;
+const speelVrij=S=>{if(!kanVrij(S))return false;boek(S,'munten',-VRIJ);boek(S,'vrij',1);return true};
+return{VRIJ,vrij,kanVrij,speelVrij,gratisOver,neemGratis,CADEAUS,cadeauKlaar,pakCadeau,lees,boek,voegToe,cloud,BASIS}})();
 if(typeof module!=='undefined')module.exports=Opslag;

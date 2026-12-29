@@ -38,7 +38,7 @@ const huidig=()=>{for(let i=0;i<TOTAAL;i++)if(!ster(i))return i;return TOTAAL-1}
 const meld=x=>{$('meld').textContent=x;$('meld').classList.add('on');clearTimeout(meld.t);meld.t=setTimeout(()=>$('meld').classList.remove('on'),3500)};
 let kijkt=false;
 const Reclame={async beloning(klaar){if(kijkt)return;if(App.zonder)return klaar();kijkt=true;
- if(App.native){$('wacht').hidden=false;try{if(await App.beloning()){bij('film',1);bewaar();klaar()}else meld(t('Filmpje niet afgekeken, dus geen beloning.'))}catch(e){meld(t('Er is nu geen filmpje. Probeer het later nog eens.'))}$('wacht').hidden=true;kijkt=false;return}
+ if(App.native){$('wacht').hidden=false;try{(await App.beloning())?klaar():meld(t('Filmpje niet afgekeken, dus geen beloning.'))}catch(e){meld(t('Er is nu geen filmpje. Probeer het later nog eens.'))}$('wacht').hidden=true;kijkt=false;return}
  let s=3;$('ad').hidden=false;$('adx').disabled=true;$('adx').textContent=t('Nog {0}',s);
  const tel=setInterval(()=>{if(--s>0)$('adx').textContent=t('Nog {0}',s);else{clearInterval(tel);$('adx').disabled=false;$('adx').textContent=t('Sluiten en beloning pakken');$('adx').focus()}},1000);
  $('adx').onclick=()=>{$('ad').hidden=true;kijkt=false;klaar()}}};
@@ -218,7 +218,7 @@ $('w-a').onclick=()=>Reclame.beloning(()=>{bij('munten',nieuw);bewaar();$('w-a')
 $('w-n').onclick=()=>L.n===PER_LAND?kaart(L.i+1):pre(L.i+1);
 for(const b of document.querySelectorAll('[data-kaart]'))b.onclick=()=>kaart(L?.i);for(const b of document.querySelectorAll('[data-opnieuw]'))b.onclick=()=>pre(L.i);
 const winkel=van=>{terug=van;$('s-m').innerHTML=munt(S.munten);$('s-l').innerHTML=Object.entries(KRACHT).map(([k,v])=>`<li>${icoon(k)}<div><b>${t(v.t)}</b><span>${t('{0}. Je hebt er {1}.',t(v.u),S.kracht[k])}</span></div><button data-k="${k}"${S.munten<v.p?' disabled':''} aria-label="${t('Koop {0} voor {1} munten',t(v.t),v.p)}">${munt(v.p)}</button></li>`).join('');toonPakketten();toon('shop')};
-let pakketten=[];const toonPakketten=()=>{const z=pakketten.find(p=>p.id===App.ZONDER),munten=pakketten.filter(p=>p!==z);$('s-z').hidden=!z||App.zonder;if(z)$('s-zp').textContent=z.prijs;$('s-zj').hidden=!App.zonder;$('s-h').hidden=!App.native||App.gekocht;{const v=$('s-v'),q=Opslag.VRIJ,f=Opslag.films(S);v.hidden=!App.native||App.zonder;v.disabled=!Opslag.kanVrij(S);v.textContent=f>=q.films?t('Of speel het vrij met {0} munten',q.munten):t('Vrijspelen: {0} munten en {1} filmpjes (je hebt er {2} gekeken)',q.munten,q.films,f)}
+let pakketten=[];const toonPakketten=()=>{const z=pakketten.find(p=>p.id===App.ZONDER),munten=pakketten.filter(p=>p!==z);$('s-z').hidden=!z||App.zonder;if(z)$('s-zp').textContent=z.prijs;$('s-zj').hidden=!App.zonder;$('s-h').hidden=!App.native||App.gekocht;{const v=$('s-v');v.hidden=!App.native||App.zonder;v.disabled=!Opslag.kanVrij(S);v.innerHTML=t('Of speel het vrij met {0}',munt(Opslag.VRIJ))}
  if(App.zonder){const o=Opslag.gratisOver(S);$('s-a').disabled=!o;$('s-a').textContent=o?t('40 munten gratis (vandaag nog {0}×)',o):t('Morgen zijn er weer gratis munten')}else $('s-a').disabled=false;
  $('s-p').innerHTML=munten.map(p=>`<button data-id="${p.id}"><span>${munt(App.PAKKET[p.id])}</span><b></b></button>`).join('');[...$('s-p').children].forEach((b,i)=>b.lastChild.textContent=munten[i].prijs)};
 const haalOp=async()=>{try{const had=App.zonder,l=await App.openstaand(),n=await ontvang(l);await App.bezit();if(n&&l.some(a=>a.product!==App.ZONDER))meld(t('Betaald. Je munten zijn bijgeschreven.'));if(n||had!==App.zonder){appKlaar();ververs()}}catch(e){}};

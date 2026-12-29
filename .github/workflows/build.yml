@@ -32,7 +32,8 @@ jobs:
           udid=$(xcrun simctl list devices available --json | python3 -c "
           import json, sys
           devices = json.load(sys.stdin)['devices']
-          print([d['udid'] for r in sorted(devices) if 'iOS' in r for d in devices[r] if d['name'].startswith('iPhone')][-1])")
+          # Geen iPhone Duo: die heeft twee schermen, dus geen eenduidige schermfoto.
+          print([d['udid'] for r in sorted(devices) if 'iOS' in r for d in devices[r] if d['name'].startswith('iPhone') and 'Duo' not in d['name']][-1])")
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" build/Build/Products/Debug-iphonesimulator/App.app
           export SIMCTL_CHILD_GLOBBLE_DEMO='slokop.pre(0);slokop.begin();for(let i=0;i<200;i++)slokop.step(1/60,0.3,-1);null'

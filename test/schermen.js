@@ -7,6 +7,7 @@ open({width:390,height:844},null,async p=>{ // schermen en regels
 const sv=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('slokop.save')||'{}')),m=()=>p.evaluate(()=>slokop.s.mode);
 await p.waitForTimeout(700);
 A.equal(await p.locator('.knoop:not([disabled])').count(),1);
+{const y=i=>p.evaluate(i=>document.querySelector(`[data-i="${i}"]`).getBoundingClientRect().top,i),[a,b,c]=[await y(0),await y(9),await y(10)];A(a>b&&b>c,'pad loopt omhoog');A(a>60&&a<844,'eerste level in beeld')}
 await p.click('[data-i="0"]');await p.waitForTimeout(500);
 A.equal(await p.locator('#p-k [data-k=groter]').count(),0);await p.click('#p-k [data-k=extra]');await p.click('#p-go');let s=await p.evaluate(()=>slokop.s);A(s.left>60);A.equal((await sv()).kracht.extra,1);
 await p.evaluate(()=>{const g=slokop;let n=0;while(g.s.mode==='play'&&!g.s.einde&&n++<4000){const s=g.s;let b=1e9,t;for(const o of g.objs)if(!o.s&&o.t.need<=s.R){const d=Math.hypot(o.x-s.hx,o.z-s.hz);if(d<b){b=d;t=o}}g.step(1/60,(t.x-s.hx)/b,(t.z-s.hz)/b)}});

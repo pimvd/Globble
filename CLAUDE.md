@@ -18,6 +18,7 @@
 - `www/landen.js`: per land de kleuren, voorwerpen, huizen en het beroemde bouwwerk.
 - `www/levels.js`: soorten levels en de tijdslimiet.
 - `www/tijden.js`: gegenereerd, niet met de hand aanpassen.
+- `www/opslag.js`: bewaren, oude gegevens omzetten en samenvoegen.
 - `www/taal.js`: Engelse vertaling. Elke tekst loopt via `t('Nederlandse tekst')`.
 - `www/spel.js`: stad bouwen, spelregels, schermen, winkel en beeld.
 
@@ -27,4 +28,5 @@
 - Bewaarde voortgang staat onder `slokop.save` (de oude werktitel). Verander die sleutel en de landnamen erin niet zonder omzetting.
 - Muntpakketten staan in `www/app.js` en `AppStore/iap.json`; `scripts/validate_metadata.py` controleert dat ze gelijk zijn.
 - Beeld veranderd? Maak nieuwe screenshots: `node test/screenshots.js <nl|en> <iphone|ipad>`.
+- Munten en power-ups wijzig je alleen via `bij(...)`: `www/opslag.js` is een kasboek per toestel dat iCloud veilig kan samenvoegen.
 - Voeg nieuwe landen achteraan toe, zodat de volgorde van vrijspelen gelijk blijft.

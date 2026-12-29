@@ -1,4 +1,4 @@
-# Bouwt de iPhone-app voor de simulator, zonder ondertekening. Alleen handmatig te starten,
+# Bouwt de iPhone-app, start hem in een simulator en controleert de release-build, zonder ondertekening. Alleen handmatig te starten,
 # omdat macOS-minuten in een publieke repo gratis zijn, maar wel lang duren.
 name: Build
 on:
@@ -25,4 +25,34 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+
+      - name: Start the app in a simulator
+        run: |
+          udid=$(xcrun simctl list devices available --json | python3 -c "
+          import json, sys
+          devices = json.load(sys.stdin)['devices']
+          print([d['udid'] for r in sorted(devices) if 'iOS' in r for d in devices[r] if d['name'].startswith('iPhone')][-1])")
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" build/Build/Products/Debug-iphonesimulator/App.app
+          export SIMCTL_CHILD_GLOBBLE_DEMO='slokop.pre(0);slokop.begin();for(let i=0;i<200;i++)slokop.step(1/60,0.3,-1);null'
+          pid=$(xcrun simctl launch "$udid" com.pvd.globble | awk '{print $2}')
+          mkdir -p shots
+          sleep 13; xcrun simctl io "$udid" screenshot shots/1-kaart.png
+          sleep 8; xcrun simctl io "$udid" screenshot shots/2-spelen.png
+          kill -0 "$pid" || { echo "::error::The app crashed"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator
+          path: shots/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # Zelfde instellingen als de release, maar zonder ondertekening.
+      - name: Archive without signing
+        run: |
+          set -o pipefail
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/app.xcarchive CODE_SIGNING_ALLOWED=NO | tail -5

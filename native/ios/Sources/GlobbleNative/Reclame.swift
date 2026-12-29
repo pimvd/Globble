@@ -21,6 +21,7 @@ final class Reclame: NSObject, FullScreenContentDelegate {
     private var filmpje: RewardedAd?
     private var geladenOp = Date.distantPast
     private var verdiend = false
+    private var laadt = false
     private var wachter: CheckedContinuation<Bool, Error>?
 
     var isTest: Bool { appID == Self.testApp }
@@ -54,6 +55,9 @@ final class Reclame: NSObject, FullScreenContentDelegate {
     }
 
     private func laad() async throws {
+        guard !laadt else { return }
+        laadt = true
+        defer { laadt = false }
         let verzoek = Request()
         // Altijd niet-gepersonaliseerd: de app volgt niemand en vraagt dus ook geen trackingtoestemming.
         let extra = Extras()
@@ -73,7 +77,12 @@ final class Reclame: NSObject, FullScreenContentDelegate {
             await zetAan()
         }
         // Een geladen filmpje is een uur geldig.
-        if filmpje == nil || Date().timeIntervalSince(geladenOp) > 3300 { try await laad() }
+        if Date().timeIntervalSince(geladenOp) > 3300 { filmpje = nil }
+        if filmpje == nil {
+            // Hooguit tien seconden wachten; bij een trage verbinding blijft het laden op de achtergrond doorgaan.
+            Task { try? await laad() }
+            for _ in 0..<40 where filmpje == nil { try await Task.sleep(nanoseconds: 250_000_000) }
+        }
         guard let film = filmpje, let scherm, wachter == nil else { throw Fout.nietBeschikbaar }
         filmpje = nil
         verdiend = false

@@ -19,10 +19,16 @@ const KRACHT={groter:{t:'Groter beginnen',u:'Start twee maten groter',p:60,i:'<c
 const icoon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+KRACHT[k].i.replace(/(\.\d)00/g,'$1')+'</svg>';
 
 /* ---- Voortgang (blijft bewaard in deze browser) ---- */
-let S={munten:100,kracht:{groter:2,extra:2,stop:2,magneet:2,reus:2},ster:{},test:false,geluid:true};
-const neem=o=>{if(o&&typeof o==='object')S={...S,...o,kracht:{...S.kracht,...o.kracht}}};
-try{neem(JSON.parse(localStorage.getItem('slokop.save')))}catch(e){}
-const bewaar=()=>{const j=JSON.stringify(S);try{localStorage.setItem('slokop.save',j)}catch(e){}return App.bewaar(j)};
+let S,bron=null;try{bron=JSON.parse(localStorage.getItem('slokop.save'))}catch(e){}
+S=Opslag.lees(bron);
+const bij=(k,n)=>Opslag.boek(S,k,n);
+const bewaar=()=>{const j=JSON.stringify(S);try{localStorage.setItem('slokop.save',j)}catch(e){}cloudStuur();return App.bewaar(j)};
+/* iCloud: samenvoegen met wat andere toestellen deden, en alleen sturen als er iets nieuws is */
+let cloudWas=null,cloudT=0,ververs=()=>{};
+const cloudNu=()=>{clearTimeout(cloudT);const j=Opslag.cloud(S);if(cloudWas!==null&&j!==cloudWas){cloudWas=j;App.cloudBewaar(j)}},cloudStuur=()=>{if(!App.native)return;clearTimeout(cloudT);cloudT=setTimeout(cloudNu,2000)};
+const cloudHaal=async()=>{if(!App.native)return;const o=await App.cloudLaad();if(o===undefined)return;const voor=Opslag.cloud(S);cloudWas='';if(o){const B=Opslag.lees(o,'cloud');cloudWas=Opslag.cloud(B);Opslag.voegToe(S,B)}
+ if(Opslag.cloud(S)!==voor){bewaar();ververs()}cloudStuur()};
+addEventListener('globbleCloud',()=>cloudHaal());document.addEventListener('visibilitychange',()=>document.hidden&&App.native&&cloudNu());
 const sleutel=i=>LANDEN[Math.floor(i/PER_LAND)].naam+'-'+(i%PER_LAND+1),ster=i=>S.ster[sleutel(i)]||0;
 const TOTAAL=LANDEN.length*PER_LAND,open=i=>S.test||i===0||ster(i-1)>0;
 const huidig=()=>{for(let i=0;i<TOTAAL;i++)if(!ster(i))return i;return TOTAAL-1};
@@ -31,13 +37,12 @@ const huidig=()=>{for(let i=0;i<TOTAAL;i++)if(!ster(i))return i;return TOTAAL-1}
 const meld=x=>{$('meld').textContent=x;$('meld').classList.add('on');clearTimeout(meld.t);meld.t=setTimeout(()=>$('meld').classList.remove('on'),3500)};
 let kijkt=false;
 const Reclame={async beloning(klaar){if(kijkt)return;kijkt=true;
- if(App.native){try{(await App.beloning())?klaar():meld(t('Filmpje niet afgekeken, dus geen beloning.'))}catch(e){meld(t('Er is nu geen filmpje. Probeer het later nog eens.'))}kijkt=false;return}
+ if(App.native){$('wacht').hidden=false;try{(await App.beloning())?klaar():meld(t('Filmpje niet afgekeken, dus geen beloning.'))}catch(e){meld(t('Er is nu geen filmpje. Probeer het later nog eens.'))}$('wacht').hidden=true;kijkt=false;return}
  let s=3;$('ad').hidden=false;$('adx').disabled=true;$('adx').textContent=t('Nog {0}',s);
  const tel=setInterval(()=>{if(--s>0)$('adx').textContent=t('Nog {0}',s);else{clearInterval(tel);$('adx').disabled=false;$('adx').textContent=t('Sluiten en beloning pakken');$('adx').focus()}},1000);
  $('adx').onclick=()=>{$('ad').hidden=true;kijkt=false;klaar()}}};
 /* ---- Gekochte munten: eerst bijschrijven en bewaren, dan pas afronden bij Apple ---- */
-const ontvang=async l=>{let n=0;for(const a of l){if(!App.PAKKET[a.product])continue;S.betaald=S.betaald||[];
- if(!S.betaald.includes(a.transactie)){S.betaald=[...S.betaald.slice(-49),a.transactie];S.munten+=App.PAKKET[a.product];n++}
+const ontvang=async l=>{let n=0;for(const a of l){if(!App.PAKKET[a.product])continue;if(!(a.transactie in S.betaald)){S.betaald[a.transactie]=App.PAKKET[a.product];n++}
  await bewaar();await App.afronden(a.transactie)}return n};
 
 const boot=()=>{
@@ -116,7 +121,7 @@ const bouwStad=L=>{
   else if(across&&(u+w/P)%3===0&&w!==half)at('bus',0,0,0);else{at('auto',-6,1.5,0);if(rnd()<.75)at('auto',4+rnd()*4,-1.5,Math.PI)}}
  const ground=new T.Mesh(Vorm.merge(flats),matG);ground.receiveShadow=true;ground.frustumCulled=false;scene.add(ground);bouw.push(ground);
  avail={};const groep={};for(const o of objs){avail[o.k]=(avail[o.k]||0)+1;(groep[o.k+'|'+o.v]=groep[o.k+'|'+o.v]||[]).push(o)}
- for(const g in groep){const[k,v]=g.split('|'),G=geo(l,k,+v),im=new T.InstancedMesh(G,matO,groep[g].length);im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);bouw.push(im);groep[g].forEach((o,i)=>{o.m=im;o.i=i;o.h=G.h})}
+ for(const g in groep){const[k,v]=g.split('|'),G=geo(l,k,+v),im=new T.InstancedMesh(G,matO,groep[g].length);im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);bouw.push(im);im.lijst=groep[g];for(const o of groep[g]){o.m=im;o.slot=-1;o.h=G.h;o.M=new Float32Array(16)}}
  theTop=objs.find(o=>o.k==='top');mills=l.groot[0]==='molen'?objs.filter(o=>o.k==='groot'):[];
  if(mills.length){const w=cache.wiek=cache.wiek||Vorm.merge(Vorm.wiek());sails=new T.InstancedMesh(w,matO,mills.length);sails.castShadow=true;sails.frustumCulled=false;scene.add(sails);bouw.push(sails)}
  // doelen nooit hoger dan wat er in de stad staat
@@ -139,8 +144,8 @@ const cheer=()=>[392,494,587,784].forEach((f,i)=>tone(f,f*1.01,.2,.14,i*.07,'tri
 let mode='kaart',pts=0,lvl=0,left=0,klok=0,R=RAD[0],hx=0,hz=0,active=new Set,tel={},aan={stop:0,magneet:0,reus:0},verlengd=false,shake=0,sayT=0,vx=0,vz=0,einde=0,kies=new Set;
 const tijd=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const M4=new T.Matrix4,Q=new T.Quaternion,Q2=new T.Quaternion,ax=new V,pos=new V,one=new V(1,1,1),up=new V(0,1,0),nil=new T.Matrix4().makeScale(0,0,0);
-const place=o=>{pos.set(o.x,o.y,o.z);Q.setFromAxisAngle(up,o.r);if(o.a){ax.set(o.ux,0,o.uz);Q.premultiply(Q2.setFromAxisAngle(ax,o.a))}M4.compose(pos,Q,one);o.m.setMatrixAt(o.i,M4);o.m.instanceMatrix.needsUpdate=true};
-const gone=o=>{o.s=2;o.m.setMatrixAt(o.i,nil);o.m.instanceMatrix.needsUpdate=true};
+const place=o=>{pos.set(o.x,o.y,o.z);Q.setFromAxisAngle(up,o.r);if(o.a){ax.set(o.ux,0,o.uz);Q.premultiply(Q2.setFromAxisAngle(ax,o.a))}M4.compose(pos,Q,one);o.M.set(M4.elements);if(o.slot>=0){o.m.instanceMatrix.array.set(o.M,o.slot*16);o.m.instanceMatrix.needsUpdate=true}};
+const gone=o=>{o.s=2;if(o.slot>=0){o.m.setMatrixAt(o.slot,nil);o.m.instanceMatrix.needsUpdate=true}};
 const maat=()=>Math.min(9,lvl+(aan.reus>0?2:0));
 const reset=()=>{lvl=lev.s+(kies.has('groter')?2:0);pts=COST[lvl];left=lev.tijd+(kies.has('extra')?20:0);klok=shake=vx=vz=einde=0;verlengd=false;aan={stop:0,magneet:0,reus:0};R=RAD[lvl];[hx,hz]=home;active.clear();tel={};
  for(const o of objs){o.x=o.x0;o.z=o.z0;o.y=o.a=o.vy=o.s=0;o.w=false;place(o)}};
@@ -172,7 +177,7 @@ const step=(dt,ix,iz)=>{klok+=dt;for(const k in aan)aan[k]=Math.max(0,aan[k]-dt)
 
 /* ---- Schermen ---- */
 const LAGEN=['kaart','pre','paused','win','lose','shop'];
-const toon=id=>{for(const i of LAGEN)$(i).hidden=i!==id;if(id){$('say').classList.remove('on');sayT=0}if(id==='shop'&&terug==='kaart')$('kaart').hidden=false;$('hud').hidden=!(mode==='play'||mode==='pause');$('c').style.visibility=mode==='kaart'?'hidden':'';const f=id&&$(id).querySelector('.go');if(f&&id!=='kaart')f.focus({preventScroll:true})};
+const toon=id=>{if(mode!=='play')los();for(const i of LAGEN)$(i).hidden=i!==id;if(id){$('say').classList.remove('on');sayT=0}if(id==='shop'&&terug==='kaart')$('kaart').hidden=false;$('hud').hidden=!(mode==='play'||mode==='pause');$('c').style.visibility=mode==='kaart'?'hidden':'';const f=id&&$(id).querySelector('.go');if(f&&id!=='kaart')f.focus({preventScroll:true})};
 const sterren=n=>'<span class="ster" role="img" aria-label="'+t('{0} van 3 sterren',n)+'">'+[0,1,2].map(i=>`<svg viewBox="0 0 24 24"${i<n?' class="v"':''}><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg>`).join('')+'</span>';
 const munt=n=>'<i class="munt"></i>'+n;
 const X=i=>50+Math.sin(i*1.05+.4)*31,Y=i=>44+i*74;
@@ -185,40 +190,40 @@ const kaart=naar=>{mode='kaart';const nu=huidig();$('munten').innerHTML=munt(S.m
  $('test').checked=S.test;toon('kaart');const doel=$('landen').querySelector(`[data-i="${naar??nu}"]`);if(doel)$('kaart').scrollTop=doel.getBoundingClientRect().top-$('kaart').getBoundingClientRect().top+$('kaart').scrollTop-innerHeight*.55;maakPlaatjes()};
 let L=null;
 const pre=i=>{if(!open(i))return;L=levelInfo(Math.floor(i/PER_LAND),i%PER_LAND+1);kies.clear();bouwStad(L);reset();mode='pre';snap=true;
- $('p-t').textContent=t('{0}, level {1}',t(land.naam),L.n);$('p-g').innerHTML=(lev.maat?[t('Groei tot <b>maat {0}</b>',lev.maat)]:Object.entries(lev.doel).map(([k,n])=>k==='top'?t('Slok <b>{0}</b> op',naam(land,k)[0]):`<b>${n}</b> ${naam(land,k)[n===1?0:1]}`)).map(x=>`<li>${x}</li>`).join('');preKracht();toon('pre')};
+ $('p-t').textContent=t('{0}, level {1}',t(land.naam),L.n);$('p-g').innerHTML=(lev.maat?[t('Groei tot <b>maat {0}</b>',lev.maat)]:Object.entries(lev.doel).map(([k,n])=>k==='top'?t('Slok <b>{0}</b> op',naam(land,k)[0]):`<b>${n}</b> ${naam(land,k)[n===1?0:1]}`)).map(x=>`<li>${x}</li>`).join('');$('p-u').hidden=i>0;preKracht();toon('pre')};
 const preKracht=()=>{$('p-s').textContent=t('Je hebt {0} de tijd',tijd(L.tijd+(kies.has('extra')?20:0)));$('p-k').innerHTML=['groter','extra'].filter(k=>k!=='groter'||!L.maat||L.s+2<L.maat-1).map(k=>`<button class="kracht" data-k="${k}" aria-pressed="${kies.has(k)}">${icoon(k)}<span>${t(KRACHT[k].t)}</span><b>${S.kracht[k]||munt(KRACHT[k].p)}</b></button>`).join('')};
 $('p-k').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;if(kies.has(k))kies.delete(k);else{if(!S.kracht[k]&&!koop(k))return winkel('pre');kies.add(k)}preKracht()};
-const koop=k=>{if(S.munten<KRACHT[k].p)return false;S.munten-=KRACHT[k].p;S.kracht[k]++;bewaar();return true};
-const begin=()=>{wake();for(const k of kies)S.kracht[k]--;bewaar();reset();mode='play';hudS='';toon();hud();say(t(lev.maat?'Groei!':'Slok ze op!'),1.6)};
+const koop=k=>{if(S.munten<KRACHT[k].p)return false;bij('munten',-KRACHT[k].p);bij(k,1);bewaar();return true};
+const begin=()=>{wake();for(const k of kies)bij(k,-1);bewaar();reset();mode='play';hudS='';toon();hud();say(t(lev.maat?'Groei!':'Slok ze op!'),1.6)};
 let nieuw=0;
-const win=()=>{mode='win';const i=L.i,p=left/L.tijd,n=p>=.4?3:p>=.18?2:1,oud=ster(i);nieuw=Math.max(0,n-oud)*20+5;if(n>oud)S.ster[sleutel(i)]=n;S.munten+=nieuw;bewaar();
+const win=()=>{mode='win';const i=L.i,p=left/L.tijd,n=p>=.4?3:p>=.18?2:1,oud=ster(i);nieuw=Math.max(0,n-oud)*20+5;if(n>oud)S.ster[sleutel(i)]=n;bij('munten',nieuw);bewaar();
  $('w-t').textContent=L.n===PER_LAND?t('{0} is op!',t(land.naam)):t('Level gehaald!');$('w-s').innerHTML=sterren(n);
  const vol=LANDEN[L.ci+1];$('w-p').innerHTML=(L.n===PER_LAND?vol?t('Volgende bestemming: {0}.',t(vol.naam))+' ':t('Je hebt de hele wereld opgeslokt.')+' ':'')+t('Nog {0} over. Je verdient {1}',tijd(left),munt(nieuw));
- $('w-n').hidden=i+1>=TOTAAL;$('w-a').hidden=false;cheer();toon('win')};
+ $('w-n').hidden=i+1>=TOTAAL;$('w-a').hidden=false;cheer();toon('win');if(L.n===PER_LAND&&n>1)App.beoordeel()};
 const lose=()=>{mode='lose';$('l-g').innerHTML=doelen().map(x=>`<li>${x}</li>`).join('');$('l-x').hidden=verlengd;$('l-k').innerHTML=t('Voor {0}',munt(30));$('l-k').disabled=S.munten<30;tone(300,120,.5,.2,0,'triangle');toon('lose')};
 const verder=()=>{verlengd=true;left=20;mode='play';hudS='';toon();hud()};
-$('l-k').onclick=()=>{if(S.munten<30)return;S.munten-=30;bewaar();verder()};$('l-a').onclick=()=>Reclame.beloning(verder);
-$('w-a').onclick=()=>Reclame.beloning(()=>{S.munten+=nieuw;bewaar();$('w-a').hidden=true;$('w-p').innerHTML=t('Verdubbeld! Je verdient samen {0}',munt(nieuw*2))});
+$('l-k').onclick=()=>{if(S.munten<30)return;bij('munten',-30);bewaar();verder()};$('l-a').onclick=()=>Reclame.beloning(verder);
+$('w-a').onclick=()=>Reclame.beloning(()=>{bij('munten',nieuw);bewaar();$('w-a').hidden=true;$('w-p').innerHTML=t('Verdubbeld! Je verdient samen {0}',munt(nieuw*2))});
 $('w-n').onclick=()=>L.n===PER_LAND?kaart(L.i+1):pre(L.i+1);
 for(const b of document.querySelectorAll('[data-kaart]'))b.onclick=()=>kaart(L?.i);for(const b of document.querySelectorAll('[data-opnieuw]'))b.onclick=()=>pre(L.i);
 const winkel=van=>{terug=van;$('s-m').innerHTML=munt(S.munten);$('s-l').innerHTML=Object.entries(KRACHT).map(([k,v])=>`<li>${icoon(k)}<div><b>${t(v.t)}</b><span>${t('{0}. Je hebt er {1}.',t(v.u),S.kracht[k])}</span></div><button data-k="${k}"${S.munten<v.p?' disabled':''} aria-label="${t('Koop {0} voor {1} munten',t(v.t),v.p)}">${munt(v.p)}</button></li>`).join('');toon('shop')};
 let pakketten=[];const toonPakketten=()=>{$('s-p').innerHTML=pakketten.map(p=>`<button data-id="${p.id}"><span>${munt(App.PAKKET[p.id])}</span><b></b></button>`).join('');[...$('s-p').children].forEach((b,i)=>b.lastChild.textContent=pakketten[i].prijs)};
 const haalOp=async()=>{try{if(await ontvang(await App.openstaand())){meld(t('Betaald. Je munten zijn bijgeschreven.'));ververs()}}catch(e){}};
-const ververs=()=>{$('munten').innerHTML=munt(S.munten);if(!$('shop').hidden)winkel(terug)};
-let koopt=false;$('s-p').onclick=async e=>{const id=e.target.closest('button')?.dataset.id;if(!id||koopt)return;koopt=true;try{const a=await App.koop(id);if(a.status==='gekocht'){await ontvang([a]);App.juich();meld(t('Betaald. Je munten zijn bijgeschreven.'));ververs()}else if(a.status==='wacht')meld(t('De aankoop wacht nog op goedkeuring.'))}catch(err){meld(t('De aankoop is niet gelukt.'))}koopt=false};
+ververs=()=>{$('munten').innerHTML=munt(S.munten);if(!$('shop').hidden)winkel(terug);else if(mode==='kaart'&&!$('kaart').hidden){const y=$('kaart').scrollTop;kaart();$('kaart').scrollTop=y}};
+let koopt=false;$('s-p').onclick=async e=>{const id=e.target.closest('button')?.dataset.id;if(!id||koopt)return;koopt=true;$('wacht').hidden=false;try{const a=await App.koop(id);if(a.status==='gekocht'){await ontvang([a]);App.juich();meld(t('Betaald. Je munten zijn bijgeschreven.'));ververs()}else if(a.status==='wacht')meld(t('De aankoop wacht nog op goedkeuring.'))}catch(err){meld(t('De aankoop is niet gelukt.'))}$('wacht').hidden=true;koopt=false};
 addEventListener('globbleAankoop',haalOp);
 $('taal').value=TAAL;$('taal').onchange=e=>{try{localStorage.setItem('globble.taal',e.target.value)}catch(_){}location.reload()};$('keuze').onclick=()=>App.privacyKeuze();
-const appKlaar=()=>{for(const[i,a,b]of[['w-a','Verdubbel je munten met testreclame','Verdubbel je munten met een filmpje'],['l-a','Testreclame kijken','Filmpje kijken'],['s-a','Testreclame kijken: 40 munten','Filmpje kijken: 40 munten']])$(i).textContent=t(App.native?b:a);$('testrij').hidden=!App.test;if(!App.test)S.test=false;$('keuze').hidden=!App.privacyKnop};
+const appKlaar=bekend=>{for(const[i,a,b]of[['w-a','Verdubbel je munten met testreclame','Verdubbel je munten met een filmpje'],['l-a','Testreclame kijken','Filmpje kijken'],['s-a','Testreclame kijken: 40 munten','Filmpje kijken: 40 munten']])$(i).textContent=t(App.native?b:a);$('testrij').hidden=!App.test;if(bekend&&!App.test)S.test=false;$('keuze').hidden=!App.privacyKnop};
 $('s-l').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k&&koop(k)){tone(700,1100,.12,.15);winkel(terug)}};
-$('s-a').onclick=()=>Reclame.beloning(()=>{S.munten+=40;bewaar();winkel(terug)});$('s-x').onclick=()=>terug==='pre'?(preKracht(),toon('pre')):kaart();
+$('s-a').onclick=()=>Reclame.beloning(()=>{bij('munten',40);bewaar();winkel(terug)});$('s-x').onclick=()=>terug==='pre'?(preKracht(),toon('pre')):kaart();
 $('winkel').onclick=()=>{wake();winkel('kaart')};$('landen').onclick=e=>{const b=e.target.closest('.knoop');if(b){wake();pre(+b.dataset.i)}};
 $('test').onchange=e=>{S.test=e.target.checked;bewaar();const s=$('kaart').scrollTop;kaart();$('kaart').scrollTop=s};
 $('p-go').onclick=begin;
 $('krachten').innerHTML=['stop','magneet','reus'].map(k=>`<button id="k-${k}" data-k="${k}" aria-label="${t(KRACHT[k].t)}">${icoon(k)}<b></b></button>`).join('');
-$('krachten').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k||mode!=='play'||einde||aan[k]>0||!S.kracht[k])return;S.kracht[k]--;bewaar();aan[k]=KRACHT[k].tik;say(t(KRACHT[k].t)+'!',1);tone(500,1200,.25,.18);hud()};
+$('krachten').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k||mode!=='play'||einde||aan[k]>0||!S.kracht[k])return;bij(k,-1);bewaar();aan[k]=KRACHT[k].tik;say(t(KRACHT[k].t)+'!',1);tone(500,1200,.25,.18);hud()};
 
 /* ---- Besturing ---- */
-let pid=null,ox=0,oy=0,jx=0,jz=0;const keys=new Set,cv=$('c');
+let pid=null,ox=0,oy=0,jx=0,jz=0;const keys=new Set,cv=$('c');function los(){pid=null;jx=jz=0;keys.clear()}
 cv.addEventListener('pointerdown',e=>{if(pid!==null)return;pid=e.pointerId;ox=e.clientX;oy=e.clientY;jx=jz=0;try{cv.setPointerCapture(pid)}catch(_){}wake()});
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;let x=e.clientX-ox,y=e.clientY-oy;const l=Math.hypot(x,y),m=46;if(l>m){ox+=x*(1-m/l);oy+=y*(1-m/l);x*=m/l;y*=m/l}if(l<5)jx=jz=0;else{jx=x/m;jz=y/m}});
 const lift=e=>{if(e.pointerId===pid){pid=null;jx=jz=0}};cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);
@@ -231,16 +236,20 @@ const geluid=()=>{$('snd').setAttribute('aria-pressed',S.geluid);$('wave').style
 document.addEventListener('visibilitychange',()=>document.hidden&&pause());addEventListener('blur',()=>keys.clear());
 
 /* ---- Beeld ---- */
-let W=1,H=1;const fit=()=>{W=innerWidth;H=innerHeight;gl.setPixelRatio(DPR);gl.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()};addEventListener('resize',fit);fit();
+let W=1,H=1,dpr=DPR,traag=0;const fit=()=>{W=innerWidth;H=innerHeight;gl.setPixelRatio(dpr);gl.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()};addEventListener('resize',fit);fit();
 const look=new V,tmp=new V,m2=new T.Matrix4,sv=new V;let camD=150,spin=0,snap=true;
-const draw=dt=>{const menu=mode==='pre'||(mode==='shop'),tan=Math.tan(cam.fov*Math.PI/360),w=menu?lev.N*18:8+R*6.4,want=Math.max(w/(2*tan*cam.aspect),w*.95/(2*tan)),k=calm||snap?1:1-Math.exp(-dt*2.6);camD+=(want-camD)*k;const kk=calm||snap?1:1-Math.exp(-dt*7);snap=false;
+// Grondvlak dat de camera ziet; voorwerpen daarbuiten gaan niet naar de grafische chip. Hoge gebouwen en schaduwen krijgen extra ruimte.
+const ray=new V;let beeld=0,zeven=true;const zeef=()=>{cam.updateMatrixWorld();let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){ray.set(a,b,.5).unproject(cam).sub(cam.position);const f=ray.y<-1e-3?Math.min(900,-cam.position.y/ray.y):900,x=cam.position.x+ray.x*f,z=cam.position.z+ray.z*f;x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
+ const m=4+R;for(const im of bouw){if(!im.lijst)continue;const A=im.instanceMatrix.array;let n=0;for(const o of im.lijst){const r=o.t.need+m,h=o.h;if(o.s===2||zeven&&h<15&&(o.x+r+h*.7<x0||o.x-r>x1||o.z+r<z0||o.z-r-h*1.4>z1)){o.slot=-1;continue}A.set(o.M,n*16);o.slot=n++}im.count=n;im.visible=n>0;im.instanceMatrix.needsUpdate=true}};
+const kwijt=()=>gl.getContext().isContextLost();
+const draw=dt=>{if(kwijt())return;const menu=mode==='pre'||(mode==='shop'),tan=Math.tan(cam.fov*Math.PI/360),w=menu?lev.N*18:8+R*6.4,want=Math.max(w/(2*tan*cam.aspect),w*.95/(2*tan)),k=calm||snap?1:1-Math.exp(-dt*2.6);camD+=(want-camD)*k;const kk=calm||snap?1:1-Math.exp(-dt*7);snap=false;
  look.x+=((menu?theTop.x0:hx)-look.x)*kk;look.z+=((menu?theTop.z0+camD*.17:hz)-look.z)*kk;const el=menu?.72:1.02;tmp.set(0,Math.sin(el)*camD,Math.cos(el)*camD);shake=Math.max(0,shake-dt*1.4);const sh=shake*R*.05;
  cam.position.copy(look).add(tmp);cam.position.x+=(Math.random()-.5)*sh;cam.position.y+=(Math.random()-.5)*sh;cam.near=camD*.15;cam.far=camD*3+300;cam.updateProjectionMatrix();cam.lookAt(look);
- U.hole.value.set(hx,hz,R);U.eye.value.copy(cam.position);const dep=R*2.4+1;wall.position.set(hx,0,hz);wall.scale.set(R,dep,R);floor.position.set(hx,-dep,hz);floor.scale.setScalar(R);ring.position.set(hx,.14,hz);ring.scale.setScalar(R);ring.material.color.set(aan.magneet>0?'#e8352e':aan.reus>0?'#ffd34d':'#ff6a13');
+ if(beeld++%5===0||menu||dt===0||dt>.1)zeef();U.hole.value.set(hx,hz,R);U.eye.value.copy(cam.position);const dep=R*2.4+1;wall.position.set(hx,0,hz);wall.scale.set(R,dep,R);floor.position.set(hx,-dep,hz);floor.scale.setScalar(R);ring.position.set(hx,.14,hz);ring.scale.setScalar(R);ring.material.color.set(aan.magneet>0?'#e8352e':aan.reus>0?'#ffd34d':'#ff6a13');
  if(pulse.visible){pulse.t+=dt*1.7;pulse.position.set(hx,.2,hz);pulse.scale.setScalar(R*(1+pulse.t*1.6));pulse.material.opacity=1-pulse.t;if(pulse.t>=1)pulse.visible=false}
  const s=camD*.61,sc=sun.shadow.camera;sc.left=sc.bottom=-s;sc.right=sc.top=s;sc.near=1;sc.far=s*4+120;sc.updateProjectionMatrix();sun.target.position.copy(look);sun.position.set(look.x-s*.9,s*1.5+50,look.z+s*.35);sun.shadow.normalBias=s*.0016;
  if(!calm)spin+=dt*.7;
- if(sails){const z=mills[0].m.geometry.z;mills.forEach((o,i)=>{if(o.s===2)M4.copy(nil);else{o.m.getMatrixAt(o.i,M4);M4.multiply(m2.makeRotationZ(spin+i).scale(sv.set(z,z,z)).setPosition(0,10.4*z,2.8*z))}sails.setMatrixAt(i,M4)});sails.instanceMatrix.needsUpdate=true}
+ if(sails){const z=mills[0].m.geometry.z;mills.forEach((o,i)=>{if(o.s===2)M4.copy(nil);else{M4.fromArray(o.M);M4.multiply(m2.makeRotationZ(spin+i).scale(sv.set(z,z,z)).setPosition(0,10.4*z,2.8*z))}sails.setMatrixAt(i,M4)});sails.instanceMatrix.needsUpdate=true}
  if(sayT>0&&(sayT-=dt)<=0)$('say').classList.remove('on');
  if(mode==='play')wijs();gl.render(scene,cam)};
 // wijzer naar het dichtstbijzijnde doel dat buiten beeld staat
@@ -254,22 +263,26 @@ const matM=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),mc=n
 const plaatje=c=>{const l=LANDEN[c],g=Vorm.merge(Vorm.top[l.top[0]]()),m=new T.Mesh(g,matM);g.computeBoundingBox();const h=g.boundingBox.max.y,r=Math.max(h*.56,10.5);mini.background.set(l.bg);mini.add(m);m.rotation.y=-.35;
  const d=r/Math.tan(12*Math.PI/180)*1.08;mc.position.set(0,h/2+d*.3,d*.95);mc.lookAt(0,h/2,0);mc.updateProjectionMatrix();gl.setPixelRatio(1);gl.setSize(360,360,false);gl.render(mini,mc);const u=$('c').toDataURL('image/png');mini.remove(m);g.dispose();fit();return u};
 const maakPlaatjes=()=>{if(bezig)return;const nu=Math.floor(huidig()/PER_LAND),c=LANDEN.map((_,i)=>i).filter(i=>!plaatjes[i]).sort((a,b)=>Math.abs(a-nu)-Math.abs(b-nu))[0];if(c===undefined)return;bezig=true;
- setTimeout(()=>{bezig=false;if(mode!=='kaart')return;plaatjes[c]=plaatje(c);const im=document.querySelector(`[data-c="${c}"]`);if(im)im.src=plaatjes[c];maakPlaatjes()},30)};
+ setTimeout(()=>{bezig=false;if(mode!=='kaart'||kwijt())return;plaatjes[c]=plaatje(c);const im=document.querySelector(`[data-c="${c}"]`);if(im)im.src=plaatjes[c];maakPlaatjes()},30)};
 
-let last=0;const frame=n=>{requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000||0);last=n;if(mode==='kaart'||!lev)return;
+let last=0;const frame=n=>{requestAnimationFrame(frame);const ms=n-last,dt=Math.min(.05,ms/1000||0);last=n;
+ if(mode==='play'&&ms<500){traag=ms>38?traag+1:Math.max(0,traag-2);if(traag>60){traag=0;if(dpr>1){dpr=Math.max(1,dpr*.75);fit()}else if(sun.shadow.mapSize.x>1024){sun.shadow.mapSize.set(1024,1024);sun.shadow.map?.dispose();sun.shadow.map=null}}}
+ if(mode==='kaart'||!lev)return;
  if(mode==='play'){let x=jx,z=jz;for(const k of keys){x+=dir[k][0];z+=dir[k][1]}const l=Math.hypot(x,z);if(l>1){x/=l;z/=l}step(dt,x,z)}
  if(mode==='play'||mode==='pre')draw(dt)};
 addEventListener('resize',()=>{if(lev&&mode!=='kaart')draw(0)});
 
+cv.addEventListener('webglcontextlost',()=>pause());cv.addEventListener('webglcontextrestored',()=>setTimeout(()=>{if(lev&&mode!=='kaart'){snap=true;draw(0)}},50));
+
 /* ---- Een lopend level overleeft een nieuwe versie van de pagina ---- */
-if(App.native){App.test=false}appKlaar();
-App.startReclame().then(()=>{appKlaar();if(mode==='kaart')kaart()});App.producten().then(p=>{pakketten=p;toonPakketten()});haalOp();
+if(App.native){App.test=false}appKlaar(!App.native);
+App.startReclame().then(()=>{appKlaar(true);ververs()});App.producten().then(p=>{pakketten=p;toonPakketten()});cloudHaal().then(haalOp);
 const hot=self.claude?.hot;
 hot?.snapshot?.(()=>mode==='play'||mode==='pause'?{i:L.i,c:objs.length,pts,lvl,left,hx,hz,tel,verlengd,e:objs.flatMap((o,i)=>o.s?[i]:[])}:{});
 const start=d=>{$('laad').hidden=true;if(d&&d.i>=0&&d.i<TOTAAL&&open(d.i)){pre(d.i);if(objs.length===d.c){({pts,lvl,left,hx,hz,tel,verlengd}=d);R=RAD[lvl];for(const i of d.e)gone(objs[i]);mode='pause';hudS='';hud();draw(0);toon('paused')}}else kaart();requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data);
-self.slokop={Reclame,ontvang,haalOp,pre,begin,step,draw,kaart,gebruik:k=>aan[k]=10,get objs(){return objs},get lev(){return lev},geo,SOORT,naam,get s(){return{mode,pts,lvl,left,klok,R,hx,hz,tel,einde,EDGE,munten:S.munten,avail,tris:gl.info.render.triangles}},zet:(t)=>left=t};
+self.slokop={zeven:v=>{zeven=v},Reclame,ontvang,haalOp,pre,begin,step,draw,kaart,gebruik:k=>aan[k]=10,get objs(){return objs},get lev(){return lev},geo,SOORT,naam,get s(){return{mode,pts,lvl,left,klok,R,hx,hz,tel,einde,EDGE,munten:S.munten,avail,dpr,tris:gl.info.render.triangles}},zet:(t)=>left=t};
 };
 vertaalPagina();
-if(T)App.laad().then(o=>{neem(o);boot()});else $('laad').textContent=t('Laden mislukt. Vernieuw de pagina.');
+if(T)App.laad().then(o=>{if(App.native)S=o.json?Opslag.lees(o.json,o.toestel):Opslag.lees(bron,o.toestel);boot()});else $('laad').textContent=t('Laden mislukt. Vernieuw de pagina.');
 }

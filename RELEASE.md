@@ -44,8 +44,9 @@ Overgenomen uit de privacybestanden van Google in build 18 (`GoogleMobileAds` en
 
 Tracking: overal **nee**. Google zet Device ID in zijn bestand op tracking, maar dat gaat over de reclame-ID van Apple. Die krijgt de app niet, want hij vraagt geen trackingtoestemming (ATT). Ga je die ooit wel vragen, dan verandert dit antwoord. iCloud en aankopen tellen niet mee: die gegevens komen niet bij ons terecht.
 
-## Notities voor App Review (plakken)
-> Drag anywhere to move the hole. Swallow objects to grow and reach the goal before time runs out. No sign-in needed. Rewarded videos are always optional and only start after the player taps a button. Coin packs are consumables and No Ads and Starter Pack are one-time purchases that can be restored, in the Coins tab of the shop at the top right of the map. Progress syncs through iCloud key-value storage.
+## Notities voor App Review
+
+De tekst staat in `AppStore/review_notes.md` (hooguit 4000 tekens). Start de workflow **Review notes** om alleen die notitie bij te werken. `push_metadata` stuurt hem ook mee. Contactgegevens vul je in App Store Connect zelf in, want deze repo is openbaar.
 
 ## Versie verhogen
 Pas `MARKETING_VERSION` (twee keer) aan in `ios/App/App.xcodeproj/project.pbxproj`. Het buildnummer is het aantal commits.

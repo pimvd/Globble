@@ -73,7 +73,9 @@ def main() -> int:
     for key, filename in TOP_LEVEL.items():
         if app.get(key):
             (output / filename).write_text(str(app[key]) + "\n", encoding="utf-8")
-    review = app.get("review") or {}
+    review = dict(app.get("review") or {})
+    from push_review_notes import notes  # same text as the Review notes workflow
+    review.setdefault("notes", notes())
     if review:
         folder = output / "review_information"
         folder.mkdir(exist_ok=True)

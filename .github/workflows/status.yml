@@ -1,0 +1,24 @@
+# Laat zien of Apple de laatste builds al verwerkt heeft. Leest alleen.
+name: Build status
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ask App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          export ASC_KEY_PATH="$RUNNER_TEMP/key.p8"; umask 077
+          if printf '%s' "$ASC_KEY_P8" | grep -q -- '-----BEGIN PRIVATE KEY-----'; then printf '%s\n' "$ASC_KEY_P8" > "$ASC_KEY_PATH"
+          else printf '%s' "$ASC_KEY_P8" | tr -d '[:space:]' | base64 --decode > "$ASC_KEY_PATH"; fi
+          trap 'rm -f "$ASC_KEY_PATH"' EXIT
+          python3 -c 'import cryptography' 2>/dev/null || pip install -q cryptography
+          python3 scripts/build_status.py

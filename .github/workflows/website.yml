@@ -47,6 +47,30 @@ jobs:
           fi
           case "$FTP_DIR" in */) ;; *) echo "::error::FTP_DIR must end with a slash, e.g. /Globble/"; exit 1;; esac
 
+      # Stopt als de map al een andere site bevat (playlists.html hoort bij Burrow).
+      # Toont de inhoud niet: de logs van deze repo zijn openbaar.
+      - name: Check that this is not another site's folder
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIR: ${{ vars.FTP_DIR }}
+        run: |
+          host="${FTP_HOST#*://}"; host="${host%%/*}"
+          code=0
+          list=$(curl -sS --max-time 40 --list-only --user "$FTP_USERNAME:$FTP_PASSWORD" "ftp://$host/${FTP_DIR#/}" 2>/dev/null) || code=$?
+          case "$code" in
+            0) echo "Folder found." ;;
+            9|19|78) echo "Folder does not exist yet; it will be created." ;;
+            67) echo "::error::FTP login refused. Check FTP_USERNAME and FTP_PASSWORD."; exit 1 ;;
+            6|7|28) echo "::error::FTP server not reachable. Check FTP_HOST."; exit 1 ;;
+            *) echo "::error::Listing the folder failed (curl code $code)."; exit 1 ;;
+          esac
+          if printf '%s\n' "$list" | tr -d '\r' | grep -qiE '^(playlists.*\.html|burrow|freecubesolver)$'; then
+            echo "::error::FTP_DIR points to another site or to the folder above it. Set the FTP_DIR variable to the Globble folder, e.g. /Globble/."
+            exit 1
+          fi
+
       - name: Upload to FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:

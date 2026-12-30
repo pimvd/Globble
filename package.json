@@ -5,9 +5,9 @@
   "description": "Een groeiend gat op wereldreis",
   "scripts": {
     "start": "npx --yes http-server www -c-1",
-    "test": "node test/opslag.js && node test/talen.js && node test/prenten.js --check && node test/geluid.js && node test/app.js && node test/vallen.js && node test/schermen.js && node test/beeld.js && node test/aap.js",
-    "check": "node test/meet-tijden.js --check",
-    "tijden": "node test/meet-tijden.js",
+    "test": "node test/opslag.js && node test/talen.js && node test/prenten.js --check && node test/geluid.js && node test/app.js && node test/vallen.js && node test/schermen.js && node test/beeld.js && node test/aap.js && node test/extra.js",
+    "check": "node test/meet-tijden.js --check && node test/tour.js --check",
+    "tijden": "node test/meet-tijden.js && node test/tour.js",
     "ios": "cap sync ios",
     "prenten": "node test/prenten.js"
   },

@@ -380,6 +380,17 @@ pagode|Pagode|pagode|pagoda|pagoda|pagode
 pagodes|Pagoden|pagodes|pagodas|pagode|pagodes
 wolkenkrabber|Wolkenkratzer|gratte-ciel|rascacielos|grattacielo|arranha-céu
 wolkenkrabbers|Wolkenkratzer|gratte-ciel|rascacielos|grattacieli|arranha-céus
+Haal eerst level {0}|Erst Level {0} schaffen|Termine d'abord le niveau {0}|Completa antes el nivel {0}|Completa prima il livello {0}|Complete antes o nível {0}
+Zonder klok|Ohne Uhr|Sans chrono|Sin reloj|Senza tempo|Sem relógio
+Van klein tot reus|Von winzig zu riesig|De minuscule à géant|De diminuto a gigante|Da minuscolo a gigante|De minúsculo a gigante
++{0} seconden!|+{0} Sekunden!|+{0} secondes !|¡+{0} segundos!|+{0} secondi!|+{0} segundos!
+Slok de hele stad op|Verschlucke die ganze Stadt|Avale toute la ville|Trágate toda la ciudad|Ingoia tutta la città|Engula a cidade inteira
+Geen klok. Stop wanneer je wilt.|Keine Uhr. Hör auf, wann du willst.|Pas de chrono. Arrête quand tu veux.|Sin reloj. Para cuando quieras.|Senza tempo. Smetti quando vuoi.|Sem relógio. Pare quando quiser.
+Je begint met {0}. Groeien geeft extra tijd.|Du startest mit {0}. Wachsen bringt extra Zeit.|Tu commences avec {0}. Grandir donne du temps.|Empiezas con {0}. Crecer da más tiempo.|Inizi con {0}. Crescere dà altro tempo.|Você começa com {0}. Crescer dá mais tempo.
+{0}% leeg|{0} % leer|{0} % avalés|{0} % vacío|{0}% svuotato|{0}% vazio
+Munten bij 50%, 75% en 100% leeg.|Münzen bei 50 %, 75 % und 100 %.|Des pièces à 50 %, 75 % et 100 %.|Monedas al 50 %, 75 % y 100 %.|Monete al 50%, 75% e 100%.|Moedas em 50%, 75% e 100%.
+{0} is helemaal leeg!|{0}: alles leer!|{0} : tout est vide !|{0}: ¡todo vacío!|{0}: tutto vuoto!|{0}: tudo vazio!
+Tijd: {0}|Zeit: {0}|Temps : {0}|Tiempo: {0}|Tempo: {0}|Tempo: {0}
 hotel|Hotel|hôtel|hotel|hotel|hotel
 hotels|Hotels|hôtels|hoteles|hotel|hotéis`,uit={de:{},fr:{},es:{},it:{},pt:{}};
 for(const r of T.trim().split('\n')){const[nl,...w]=r.split('|');Object.keys(uit).forEach((l,i)=>uit[l][nl]=w[i])}return uit})();

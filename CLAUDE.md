@@ -36,3 +36,4 @@
 - Munten en power-ups wijzig je alleen via `bij(...)`: `www/opslag.js` is een kasboek per toestel dat iCloud veilig kan samenvoegen.
 - Voeg nieuwe landen achteraan toe, zodat de volgorde van vrijspelen gelijk blijft.
 - Teksten: het Nederlands is de sleutel. Engels staat in `www/taal.js`, Duits, Frans, Spaans, Italiaans en Portugees in `www/talen.js`. Een nieuwe tekst hoort in alle zes; `test/talen.js` controleert dat.
+- Extra rondes: `extraInfo` in `www/levels.js`. Index 190 en verder is Grand Tour, daarna Zen; opgeslagen als `<Land>-tour` en `<Land>-zen`. Ze tellen niet mee voor de landskin. Tijden komen uit `test/tour.js`.

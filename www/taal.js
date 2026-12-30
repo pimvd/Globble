@@ -1,6 +1,17 @@
 // Teksten staan in het Nederlands in de code; EN bevat de Engelse vertaling van elke tekst.
 // t('Nog {0} over', x) vult waarden in. Nieuwe tekst toegevoegd? Dan ook hier: npm test controleert dat.
 const EN={
+"Haal eerst level {0}":"Finish level {0} first",
+"Zonder klok":"No clock",
+"Van klein tot reus":"From tiny to giant",
+"+{0} seconden!":"+{0} seconds!",
+"Slok de hele stad op":"Swallow the whole city",
+"Geen klok. Stop wanneer je wilt.":"No clock. Stop whenever you like.",
+"Je begint met {0}. Groeien geeft extra tijd.":"You start with {0}. Growing gives extra time.",
+"{0}% leeg":"{0}% cleared",
+"Munten bij 50%, 75% en 100% leeg.":"Coins at 50%, 75% and 100% cleared.",
+"{0} is helemaal leeg!":"{0} is completely empty!",
+"Tijd: {0}":"Time: {0}",
 'Speelveld: een stad van bovenaf':'Playing field: a city seen from above','Globble wordt geladen…':'Loading Globble…','Geluid':'Sound','Pauze':'Pause','Winkel':'Shop','Testmodus: alle landen en levels open':'Test mode: all countries and levels open','Taal':'Language',
 'Spelen':'Play','Terug naar de kaart':'Back to the map','De klok staat stil.':'The clock is stopped.','Verder spelen':'Keep playing','Opnieuw':'Restart','Kaart':'Map','Volgende level':'Next level','Tijd op!':"Time's up!",'Nog 20 seconden doorspelen?':'Play on for 20 more seconds?','Opnieuw proberen':'Try again','Je hebt':'You have','munten':'coins','Meer munten nodig?':'Need more coins?','Klaar':'Done','Privacykeuze voor reclame':'Ad privacy choices','Privacybeleid':'Privacy policy','Licenties':'Licences','Hulp':'Support',
 'Sleep met je duim om het gat te bewegen.':'Drag your thumb to move the hole.','Even geduld…':'One moment…',

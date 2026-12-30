@@ -70,6 +70,10 @@ h1,h2{font:400 40px/1.05 "Titan One",Nunito,sans-serif;margin:0}
 .knoop.nu{background:var(--blue);color:#fff;box-shadow:0 0 0 6px #ffd34d}
 .knoop .ster{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:19px}
 .dicht img{opacity:.55}
+.bonus{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;margin:12px auto 6px;padding:0 20px}
+.bonus button{display:block;padding:11px 10px 12px;border-radius:18px;background:var(--blue);color:#fff;border:4px solid var(--cream);box-shadow:0 4px 0 #17357a66;text-align:center}
+.bonus button+button{background:#1d6b57}.bonus b{display:block;font:400 21px/1.1 "Titan One",Nunito,sans-serif}.bonus small{display:block;min-height:22px;margin-top:5px;font-size:14px;line-height:1.2}
+.bonus button:disabled{background:#cfc8b8;color:#4d493f}
 @media(min-width:700px){.card{left:50%;right:auto;width:520px;transform:translateX(-50%);bottom:24px;border-radius:26px;padding-bottom:24px}}
 @media(prefers-reduced-motion:reduce){#say{transition:none}}
 #s-p{display:grid;gap:8px;margin-bottom:10px}#s-p:empty{display:none}#s-p button{display:flex;justify-content:space-between;align-items:center;background:#fff}

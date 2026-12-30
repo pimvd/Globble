@@ -13,3 +13,10 @@ const levelInfo=(ci,n)=>{ // n: 1 t/m 10
  for(const k in t.eet||{})eet[k]=k==='top'||k==='groot'?1:Math.round(t.eet[k]*extra);
  const bot=(self.TIJDEN||[])[i]||60,ruim=3.2-1.1*Math.min(1,ci/14);
  return{ci,n,i,naam,s:t.s,N:t.N,m:t.m,maat:t.maat,eet,seed:1000+i*77,tijd:Math.max(45,Math.ceil(bot*ruim/5)*5)}};
+/* Extra rondes per land, buiten de tien levels om. Grand Tour: van piepklein tot het bouwwerk, elke paar maten komt er tijd bij.
+   Zen: dezelfde grote stad zonder klok. TOURTIJDEN (tourtijden.js) zijn de seconden van de automatische speler tot maat 3, 5, 7, 9 en het bouwwerk. */
+const TOURMATEN=[2,4,6,8];
+const extraInfo=(ci,zen)=>{
+ const b=(self.TOURTIJDEN||[])[ci]||[20,45,75,110,150],ruim=2.2-.3*Math.min(1,ci/14),deel=b.map((t,j)=>Math.max(j?20:45,Math.ceil((t-(j?b[j-1]:0))*ruim/5)*5)),i=LANDEN.length*PER_LAND+ci+(zen?LANDEN.length:0);
+ const basis={ci,i,s:0,N:6,m:.75,seed:9000+ci*77};
+ return zen?{...basis,n:12,naam:'zen',zen:true,eet:{},tijd:Infinity}:{...basis,n:11,naam:'tour',tour:true,eet:{top:1},start:deel[0],erbij:Object.fromEntries(TOURMATEN.map((m,j)=>[m,deel[j+1]])),tijd:deel.reduce((a,x)=>a+x,0)}};

@@ -42,7 +42,7 @@ jobs:
           sleep 13; xcrun simctl io "$udid" screenshot shots/1-kaart.png
           sleep 12; xcrun simctl io "$udid" screenshot shots/2-spelen.png
           home=$(xcrun simctl get_app_container "$udid" com.pvd.globble data)
-          for i in $(seq 20); do [ -f "$home/Documents/demo.txt" ] && break; sleep 3; done
+          for i in $(seq 50); do [ -f "$home/Documents/demo.txt" ] && break; sleep 3; done
           cp "$home/Documents/demo.txt" shots/demo.txt; echo "Antwoord van de app:"; cat shots/demo.txt
           grep -q '"goed":true' shots/demo.txt || { echo "::error::The check inside the app failed"; exit 1; }
           kill -0 "$pid" || { echo "::error::The app crashed"; exit 1; }

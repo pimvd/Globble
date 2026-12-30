@@ -1,6 +1,8 @@
 // Draait in de echte app op iOS (zie build.yml) en meldt of geluid en spel daar werken.
 const wacht=ms=>new Promise(r=>setTimeout(r,ms)),uit={goed:false,ua:navigator.userAgent,fouten:[]};
 try{
+  // op een trage simulator is het spel na het opstarten nog aan het laden
+  for(let i=0;i<180&&!window.slokop;i++)await wacht(500);
   const C=window.OfflineAudioContext||window.webkitOfflineAudioContext,op=await Geluid.laad(),namen=Geluid.maak(new C(1,100,44100));
   const meet=async(naam,f)=>{try{const c=new C(1,44100*2,44100),g=Geluid.maak(c,op);f(g);const a=(await c.startRendering()).getChannelData(0);let p=0;for(const v of a)p=Math.max(p,Math.abs(v));if(!(p>.015))uit.fouten.push(naam+' stil '+p)}catch(e){uit.fouten.push(naam+' '+e)}};
   for(const n of namen.namen)if(n!=='slok'&&n!=='bij')await meet(n,g=>g.speel(n,{n:3}));

@@ -9,3 +9,15 @@ cp -R www/. site/spelen/
 cp ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png site/icon.png
 cp AppStore/screenshots/en-US/iphone-*.png site/screenshots/en/
 cp AppStore/screenshots/nl-NL/iphone-*.png site/screenshots/nl/
+# Een kenmerk van de inhoud achter elk script en de stijl, zodat browsers na een update nooit een oud bestand gebruiken.
+python3 - <<'PY'
+import hashlib, pathlib, re
+folder = pathlib.Path("site/spelen")
+page = folder / "index.html"
+def mark(match):
+    digest = hashlib.sha256((folder / match[2]).read_bytes()).hexdigest()[:10]
+    return f'{match[1]}{match[2]}?v={digest}"'
+html, count = re.subn(r'((?:src|href)=")([\w./-]+\.(?:js|css))"', mark, page.read_text(encoding="utf-8"))
+assert count >= 10, f"only {count} files marked"
+page.write_text(html, encoding="utf-8")
+PY

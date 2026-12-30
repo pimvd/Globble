@@ -21,6 +21,7 @@
 - `www/skins.js`: 20 skins voor het gat en 8 slokeffecten (munten), 19 landskins (30 sterren in een land) en de skin van het startpakket. Sleutels nooit wijzigen, want die staan in de voortgang.
 - `www/geluid.js`: alle geluiden, gemaakt in code, en de slokgeluiden uit de winkel. Meet nieuwe geluiden met `node test/geluid.js`.
 - `www/opslag.js`: bewaren, oude gegevens omzetten en samenvoegen.
+- Vallen (`val` in `spel.js`): steun op de rand laat dingen kiepen, zonder steun vallen ze recht. `test/vallen.js` bewaakt dat.
 - `www/taal.js`: Engelse vertaling. Elke tekst loopt via `t('Nederlandse tekst')`.
 - `www/spel.js`: stad bouwen, spelregels, schermen, winkel en beeld.
 

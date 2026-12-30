@@ -155,11 +155,11 @@ const modelNaam=k=>{const i='abc'.indexOf(k);return i>=0?land.klein[i][0]:k==='m
 let mode='kaart',pts=0,lvl=0,left=0,klok=0,R=RAD[0],hx=0,hz=0,active=new Set,tel={},aan={stop:0,magneet:0,reus:0},verlengd=false,shake=0,sayT=0,vx=0,vz=0,einde=0,kies=new Set;
 const tijd=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const M4=new T.Matrix4,Q=new T.Quaternion,Q2=new T.Quaternion,ax=new V,pos=new V,one=new V(1,1,1),up=new V(0,1,0),nil=new T.Matrix4().makeScale(0,0,0);
-const place=o=>{pos.set(o.x,o.y,o.z);Q.setFromAxisAngle(up,o.r);if(o.a){ax.set(o.ux,0,o.uz);Q.premultiply(Q2.setFromAxisAngle(ax,o.a))}M4.compose(pos,Q,one);o.M.set(M4.elements);if(o.slot>=0){o.m.instanceMatrix.array.set(o.M,o.slot*16);o.m.instanceMatrix.needsUpdate=true}};
+const place=o=>{pos.set(o.x,o.y,o.z);if(o.q)Q.copy(o.q);else Q.setFromAxisAngle(up,o.r);if(o.a&&!o.q){ax.set(o.ux,0,o.uz);Q.premultiply(Q2.setFromAxisAngle(ax,o.a))}M4.compose(pos,Q,one);o.M.set(M4.elements);if(o.slot>=0){o.m.instanceMatrix.array.set(o.M,o.slot*16);o.m.instanceMatrix.needsUpdate=true}};
 const gone=o=>{o.s=2;if(o.slot>=0){o.m.setMatrixAt(o.slot,nil);o.m.instanceMatrix.needsUpdate=true}};
 const maat=()=>Math.min(9,lvl+(aan.reus>0?2:0));
 const reset=()=>{lvl=lev.s+(kies.has('groter')?2:0);pts=COST[lvl];left=lev.tijd+(kies.has('extra')?20:0);klok=shake=vx=vz=einde=0;verlengd=false;aan={stop:0,magneet:0,reus:0};R=RAD[lvl];[hx,hz]=home;active.clear();tel={};
- for(const o of objs){o.x=o.x0;o.z=o.z0;o.y=o.a=o.vy=o.s=0;o.w=false;place(o)}};
+ for(const o of objs){o.x=o.x0;o.z=o.z0;o.y=o.a=o.vy=o.s=0;o.w=false;o.q=o.om=null;place(o)}};
 const say=(t,d=1.6)=>{$('say').textContent=t;$('say').classList.add('on');sayT=d};
 const klaar=()=>lev.maat?lvl>=lev.maat-1:Object.entries(lev.doel).every(([k,n])=>(tel[k]||0)>=n);
 let hudS='',terug='kaart';
@@ -170,8 +170,21 @@ const hud=()=>{const s=[tijd(left),lvl,JSON.stringify(tel),Math.ceil(aan.stop),M
  const G=Object.entries(lev.doel);$('goals').innerHTML=doelen().map((d,i)=>`<li${!lev.maat&&(tel[G[i][0]]||0)>=G[i][1]?' class="ok"':''}>${d}</li>`).join('');
  for(const k of['stop','magneet','reus']){const b=$('k-'+k);b.classList.toggle('aan',aan[k]>0);b.querySelector('b').textContent=aan[k]>0?Math.ceil(aan[k])+'s':S.kracht[k];b.disabled=!(S.kracht[k]>0)||aan[k]>0}};
 kleed();fxKies();
-const eat=o=>{fxSpat(o.t.need);const d=Math.hypot(hx-o.x,hz-o.z)||1;o.s=1;o.vy=0;o.ux=(hz-o.z)/d;o.uz=-(hx-o.x)/d;active.add(o);tel[o.k]=(tel[o.k]||0)+1;pts+=o.t.pts*lev.m;if(o===theTop)klinkt('bouwwerk');else Geluid.slok(o.t.need,modelNaam(o.k),klankNu().klank);if(o.t.need>1.9)App.tik(o.t.need>4?'HEAVY':'LIGHT');if(o.t.need>4&&!calm)shake=Math.min(.6,shake+.25);if(o===theTop){say(t('Slok!'),3);if(!calm)shake=2}
+const eat=o=>{fxSpat(o.t.need);o.s=1;o.vy=0;o.w=false;
+ // klein beetje toeval, zodat gelijke dingen nooit precies hetzelfde vallen; o.om is de draaisnelheid
+ const l=1/Math.sqrt(.35+o.h*.22);o.q=new T.Quaternion().setFromAxisAngle(up,o.r);o.om=new V((Math.random()-.5)*.35*l,(Math.random()-.5)*1.1*l,(Math.random()-.5)*.35*l);active.add(o);tel[o.k]=(tel[o.k]||0)+1;pts+=o.t.pts*lev.m;if(o===theTop)klinkt('bouwwerk');else Geluid.slok(o.t.need,modelNaam(o.k),klankNu().klank);if(o.t.need>1.9)App.tik(o.t.need>4?'HEAVY':'LIGHT');if(o.t.need>4&&!calm)shake=Math.min(.6,shake+.25);if(o===theTop){say(t('Slok!'),3);if(!calm)shake=2}
  while(lvl<9&&pts>=COST[lvl+1]){lvl++;klinkt('groei');pulse.visible=!calm;pulse.t=0;say(t('Maat {0}!',maat()+1),1);App.tik('MEDIUM')}};
+/* Vallen. steun = hoeveel van de voet nog op de grond rust (0: alles hangt boven het gat, 1: half erop).
+   Met steun kiept het naar het gat toe en zakt het traag; zonder steun valt het recht naar beneden.
+   Onder de grond duwen alleen de wanden: schuif je het gat opzij, dan neemt de wand het mee en gaat het tollen. */
+const draai=new T.Quaternion,as=new V;
+const val=(o,dt)=>{const n=o.t.need,h=o.h,licht=1/Math.sqrt(.35+h*.22);let dx=hx-o.x,dz=hz-o.z,d=Math.hypot(dx,dz)||1e-6;dx/=d;dz/=d;
+ const steun=Math.min(1,Math.max(0,1.8*(d+n*.9-R)/(n*.9)))*Math.max(0,1+o.y/(n*.7));
+ if(steun>0){const k=steun*21*licht*dt;o.om.x+=dz*k;o.om.z-=dx*k;const g=Math.min(d,steun*(1.2+R*1.6)*dt);o.x+=dx*g;o.z+=dz*g;d-=g}
+ o.vy+=(14+h*1.6)*(1-.8*steun)*dt;o.y-=o.vy*dt;
+ const ruimte=Math.max(0,R-n*.8);if(o.y<0&&d>ruimte){const p=(d-ruimte)*(1-Math.exp(-dt*20)),k=Math.min(9,p/dt/R*5)*licht*dt;o.x+=dx*p;o.z+=dz*p;o.om.x+=dz*k;o.om.z-=dx*k}
+ const snel=o.om.length(),top=.5+3.4*licht;if(snel>top)o.om.multiplyScalar(top/snel);const w=Math.min(snel,top)*dt;if(w>1e-6)o.q.premultiply(draai.setFromAxisAngle(as.copy(o.om).normalize(),w));
+ if(o.y<-h-R){gone(o);active.delete(o)}else place(o)};
 const step=(dt,ix,iz)=>{klok+=dt;for(const k in aan)aan[k]=Math.max(0,aan[k]-dt);
  if(!einde&&!aan.stop){const was=Math.ceil(left);left-=dt;const nu=Math.ceil(left);if(nu<was&&nu<=10&&nu>0)klinkt('aftellen',{laatst:nu<=3})}
  const sp=speed(R),e=1-Math.exp(-dt*10);vx+=(ix*sp-vx)*e;vz+=(iz*sp-vz)*e;hx=Math.max(-EDGE,Math.min(EDGE,hx+vx*dt));hz=Math.max(-EDGE,Math.min(EDGE,hz+vz*dt));
@@ -181,7 +194,7 @@ const step=(dt,ix,iz)=>{klok+=dt;for(const k in aan)aan[k]=Math.max(0,aan[k]-dt)
   const d=Math.hypot(dx,dz);
   if(n<=R){if(d<R-n*.4)eat(o);else if(d<trek){const g=Math.min(d,(7+R*2.5)*dt)/d;o.x+=dx*g;o.z+=dz*g;place(o)}}
   else if(d<R+n*.6){o.w=true;o.ux=dz/(d||1);o.uz=-dx/(d||1);o.a=calm?.03:(.03+.03*Math.sin(klok*26))*Math.min(1,R/n*1.4);place(o)}else if(o.w){o.w=false;o.a=0;place(o)}}
- for(const o of active){o.vy+=(14+o.h*1.6)*dt;o.y-=o.vy*dt;o.a=Math.min(o.k==='top'?.35:1.3,o.a+dt*(o.h>8?.8:3.5));const q=1-Math.exp(-dt*5);o.x+=(hx-o.x)*q;o.z+=(hz-o.z)*q;if(o.y<-o.h-R){gone(o);active.delete(o)}else place(o)}
+ for(const o of active)val(o,dt);
  if(!einde&&klaar()){einde=1;say(t('Gehaald!'),2);if(lev.naam!=='top')klinkt('gehaald');App.juich()}
  if(einde&&(einde+=dt)>2&&!(theTop.s===1))return win();
  if(!einde&&left<=0){left=0;hud();return lose()}
@@ -333,7 +346,7 @@ const hot=self.claude?.hot;
 hot?.snapshot?.(()=>mode==='play'||mode==='pause'?{i:L.i,c:objs.length,pts,lvl,left,hx,hz,tel,verlengd,e:objs.flatMap((o,i)=>o.s?[i]:[])}:{});
 const start=d=>{$('laad').hidden=true;if(d&&d.i>=0&&d.i<TOTAAL&&open(d.i)){pre(d.i);if(objs.length===d.c){({pts,lvl,left,hx,hz,tel,verlengd}=d);R=RAD[lvl];for(const i of d.e)gone(objs[i]);mode='pause';hudS='';hud();draw(0);toon('paused')}}else kaart();requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data);
-self.slokop={kleed,zetSkin:id=>{S.skins[id]=1;S.skin=id;kleed()},zetEffect:id=>{S.skins[id]=1;S.effect=id;fxKies()},get deeltjes(){return fxP.length},get kleuren(){return fxI?fxI.instanceColor.count:0},zeven:v=>{zeven=v},Reclame,ontvang,haalOp,pre,begin,step,draw,kaart,gebruik:k=>aan[k]=10,get objs(){return objs},get lev(){return lev},geo,SOORT,naam,get s(){return{mode,pts,lvl,left,klok,R,hx,hz,tel,einde,EDGE,munten:S.munten,avail,dpr,tris:gl.info.render.triangles}},zet:(t)=>left=t};
+self.slokop={zetGat:(x,z)=>{hx=x;hz=z;vx=vz=0},kleed,zetSkin:id=>{S.skins[id]=1;S.skin=id;kleed()},zetEffect:id=>{S.skins[id]=1;S.effect=id;fxKies()},get deeltjes(){return fxP.length},get kleuren(){return fxI?fxI.instanceColor.count:0},zeven:v=>{zeven=v},Reclame,ontvang,haalOp,pre,begin,step,draw,kaart,gebruik:k=>aan[k]=10,get objs(){return objs},get lev(){return lev},geo,SOORT,naam,get s(){return{mode,pts,lvl,left,klok,R,hx,hz,tel,einde,EDGE,munten:S.munten,avail,dpr,tris:gl.info.render.triangles}},zet:(t)=>left=t};
 };
 vertaalPagina();
 if(T)App.laad().then(o=>{if(App.native)S=o.json?Opslag.lees(o.json,o.toestel):Opslag.lees(bron,o.toestel);boot()});else $('laad').textContent=t('Laden mislukt. Vernieuw de pagina.');

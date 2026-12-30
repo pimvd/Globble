@@ -15,8 +15,11 @@
  <div id="krachten"></div>
 </div>
 <div id="say" role="status"></div>
-<main id="kaart" hidden><div id="balk"><h1>Globble</h1><span id="munten"></span><button id="winkel">Winkel</button></div><div id="landen"></div>
- <div id="voet"><label id="testrij"><input type="checkbox" id="test"><span>Testmodus: alle landen en levels open</span></label>
+<main id="kaart" hidden><div id="balk"><h1>Globble</h1><span id="munten"></span><button id="winkel">Winkel</button><button id="tandwiel" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="6.6"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M4.9 19.1l2.2-2.2M16.9 7.1l2.2-2.2"/></svg></button></div><div id="landen"></div>
+</main>
+<button id="cadeau" hidden aria-label="Dagelijks cadeau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11v9.5h16V11M2.5 7h19v4h-19zM12 7v13.5M12 7C9 7 6.5 6 7 4s4-1.5 5 3c1-4.5 4.5-5 5-3s-2 3-5 3z"/></svg></button>
+<button id="speel" hidden><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span></span></button>
+<section class="card" id="instel" hidden><h2>Instellingen</h2><div id="voet"><label><span>Geluid</span><input type="checkbox" id="i-geluid"></label><label id="testrij"><input type="checkbox" id="test"><span>Testmodus: alle landen en levels open</span></label>
   <label><span>Taal</span><select id="taal"><option value="nl">Nederlands</option><option value="en">English</option></select></label>
   <p><button id="keuze" hidden>Privacykeuze voor reclame</button> <a href="https://vandijkcloud.nl/Globble/privacy.html">Privacybeleid</a> <a href="https://vandijkcloud.nl/Globble/support.html">Hulp</a></p>
   <details id="licenties" class="vast"><summary>Licenties</summary><pre>Globble © 2026 Pim van Dijk
@@ -294,8 +297,7 @@ MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
 NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
 LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre></details></div></main>
-<button id="cadeau" hidden aria-label="Dagelijks cadeau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11v9.5h16V11M2.5 7h19v4h-19zM12 7v13.5M12 7C9 7 6.5 6 7 4s4-1.5 5 3c1-4.5 4.5-5 5-3s-2 3-5 3z"/></svg></button>
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre></details></div><button class="go" id="i-x">Klaar</button></section>
 <button id="stijl" hidden aria-label="Skins"><img alt=""></button>
 <section class="card" id="gift" hidden><h2>Dagelijks cadeau</h2><p>Elke dag ligt er iets voor je klaar. Een dag overslaan kost je niets.</p><ol id="g-l"></ol><button id="g-a">Dubbel cadeau met testreclame</button><button class="go" id="g-p">Pakken</button><div class="rij"><button id="g-x">Later</button></div></section>
 <section class="card" id="pre" hidden><h2 id="p-t"></h2><ul class="wens" id="p-g"></ul><p id="p-3"></p><p id="p-u" hidden>Sleep met je duim om het gat te bewegen.</p><p id="p-s"></p><div id="p-k"></div><button id="p-a" hidden></button><button class="go" id="p-go">Spelen</button><div class="rij"><button data-kaart>Terug naar de kaart</button></div></section>

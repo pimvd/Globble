@@ -14,7 +14,7 @@ const {chromium}=require('playwright'),path=require('path'),A=require('assert');
  {const{p,fout,c}=await nieuw('nl-NL',true),m=()=>p.evaluate(()=>slokop.s.munten),wacht=f=>p.waitForFunction(f);
   await wacht(()=>!N.open.length);A.equal(await m(),507,'openstaande aankoop bijgeschreven bij opgeslagen munten');A.equal(await p.evaluate(()=>Opslag.lees(JSON.parse(N.bijAfronden)).munten),507,'eerst bewaard, dan afgerond');
   await p.evaluate(()=>slokop.ontvang([{transactie:'11',product:'com.pvd.globble.munten.klein'}]));A.equal(await m(),507,'zelfde aankoop telt niet dubbel');
-  A(await p.isHidden('#testrij'),'geen testmodus met echte reclame');A(await p.isVisible('#keuze'));
+  await p.click('#tandwiel');A(await p.isHidden('#testrij'),'geen testmodus met echte reclame');A(await p.isVisible('#keuze'));await p.click('#i-geluid');A.equal(await p.evaluate(()=>JSON.parse(N.json).geluid),false);await p.click('#i-geluid');await p.click('#i-x');A((await p.textContent('#speel')).includes('Speel level 1'));await p.click('#speel',{force:true});A.equal(await p.evaluate(()=>slokop.s.mode+slokop.lev.i),'pre0');await p.click('#pre [data-kaart]');
   await p.click('#winkel');await p.click('#tab-munt');A.equal(await p.locator('#s-p button').count(),3);A((await p.textContent('#s-a')).startsWith('Filmpje'));
   await p.locator('#s-p button').nth(1).click();await wacht(()=>slokop.s.munten===2007);await wacht(()=>!N.open.length);
   await p.click('#s-a');await wacht(()=>slokop.s.munten===2047);A(await p.isHidden('#ad'));

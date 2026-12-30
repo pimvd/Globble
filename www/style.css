@@ -57,7 +57,7 @@ h1,h2{font:400 40px/1.05 "Titan One",Nunito,sans-serif;margin:0}
 /* wereldkaart */
 #kaart{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 #balk{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(8px + var(--t)) 16px 8px;background:var(--blue);color:#fff}
-#balk h1{font-size:28px;flex:1}#balk button{min-height:44px}
+#balk h1{font-size:28px;flex:1}#tandwiel{padding:0;width:44px;min-width:44px;flex:none}#tandwiel svg{width:26px;height:26px;margin:auto}#balk button{min-height:44px}
 #landen section{overflow:hidden}
 #landen header{max-width:520px;margin:auto;display:flex;align-items:center;padding:20px 20px 0;min-height:210px}
 #landen header div{flex:1}#landen h2{font-size:clamp(30px,8.6vw,44px);overflow-wrap:normal}#landen header p{margin:6px 0 0}
@@ -70,10 +70,8 @@ h1,h2{font:400 40px/1.05 "Titan One",Nunito,sans-serif;margin:0}
 .knoop.nu{background:var(--blue);color:#fff;box-shadow:0 0 0 6px #ffd34d}
 .knoop .ster{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:19px}
 .dicht img{opacity:.55}
-#voet{background:var(--blue);color:#fff;padding:20px 20px calc(24px + var(--b))}#voet label{display:flex;gap:12px;align-items:center;max-width:480px;margin:auto;min-height:44px}#voet input{width:24px;height:24px;flex:none;accent-color:var(--orange)}
 @media(min-width:700px){.card{left:50%;right:auto;width:520px;transform:translateX(-50%);bottom:24px;border-radius:26px;padding-bottom:24px}}
 @media(prefers-reduced-motion:reduce){#say{transition:none}}
-#voet select{font:inherit;font-size:16px;min-height:44px;border:0;border-radius:12px;padding:0 12px;background:var(--cream);color:var(--blue)}#voet p{max-width:480px;margin:10px auto 0;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}#voet a{color:#fff;display:inline-flex;min-height:44px;align-items:center}
 #s-p{display:grid;gap:8px;margin-bottom:10px}#s-p:empty{display:none}#s-p button{display:flex;justify-content:space-between;align-items:center;background:#fff}
 #meld{position:absolute;left:50%;top:calc(70px + var(--t));transform:translateX(-50%);z-index:6;width:max-content;max-width:calc(100% - 32px);background:var(--blue);color:#fff;border-radius:14px;padding:12px 18px;text-align:center;opacity:0;pointer-events:none;box-shadow:0 0 0 3px var(--cream)}#meld.on{opacity:1}
 /* de reis gaat van beneden naar boven: het eerste land staat onderaan */
@@ -109,3 +107,11 @@ h1,h2{font:400 40px/1.05 "Titan One",Nunito,sans-serif;margin:0}
 /* vensters blijven onder de balk van de kaart, ook met de klok en camera van de iPhone */
 #shop,#gift{max-height:calc(100% - 68px - var(--t))}
 .sluit{display:flex;gap:8px}.sluit button{flex:1;margin:0}#s-h{background:none;text-decoration:underline;font-size:16px;padding:0 6px}
+/* de grote speelknop: altijd in beeld op de kaart */
+#speel{position:absolute;left:16px;right:98px;bottom:calc(16px + var(--b));max-width:460px;height:68px;margin:auto;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:24px;background:var(--orange);color:#1c0d02;font:400 clamp(21px,6.4vw,28px)/1 "Titan One",Nunito,sans-serif;box-shadow:0 5px 0 #17357a88,0 0 0 4px var(--cream);animation:adem 2.2s ease-in-out infinite}
+#speel svg{width:30px;height:30px;flex:none}#speel:active{transform:translateY(3px)}
+@keyframes adem{50%{transform:scale(1.025)}}@media(prefers-reduced-motion:reduce){#speel{animation:none}}
+#landen section:first-child{padding-bottom:calc(112px + var(--b))}
+#instel{max-height:calc(100% - 68px - var(--t))}#voet{text-align:left;margin-block:14px}#voet label{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:52px;border-bottom:2px solid #e6eaf6}#voet input{width:26px;height:26px;flex:none;accent-color:var(--orange)}
+#voet select{font:inherit;font-size:16px;min-height:44px;border:0;border-radius:12px;padding:0 12px;background:#e6eaf6;color:var(--blue)}#voet p{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}#voet p button{background:#e6eaf6;font-size:16px}#voet a{color:var(--blue);display:inline-flex;min-height:44px;align-items:center}
+@media(max-width:400px){#balk{gap:8px;padding-inline:12px}#balk h1{font-size:24px}#balk button{padding-inline:11px}#balk #tandwiel{padding:0}}

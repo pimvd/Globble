@@ -20,11 +20,11 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
-	<!-- Google's TEST-ID's. Vervang beide door die van je eigen AdMob-app vóór de App Store-release. -->
+	<!-- AdMob-ID's van Globble. Debug-builds en releases met "test_ads" gebruiken Google's test-ID's. -->
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>ca-app-pub-1367249274068663~3004906312</string>
 	<key>GlobbleRewardedAdUnit</key>
-	<string>ca-app-pub-3940256099942544/1712485313</string>
+	<string>ca-app-pub-1367249274068663/6583536162</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

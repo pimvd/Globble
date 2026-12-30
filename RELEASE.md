@@ -13,7 +13,7 @@ Indienen bij Apple blijft handwerk.
 ## Eenmalig: voor TestFlight
 1. **App aanmaken** in App Store Connect: iOS, naam *Globble: Hole World Tour*, taal English (U.S.), bundle-ID `com.pvd.globble`, SKU `globble`. Staat de bundle-ID er nog niet, maak hem dan eerst aan in de developer portal, met In-App Purchase en iCloud (alleen *key-value storage*) aan. Klaagt het archiveren over iCloud, dan ontbreekt dat vinkje.
 2. **Secrets** in GitHub (Settings → Secrets and variables → Actions): `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`. Dezelfde sleutel als bij Burrow werkt; hij moet de rol Admin hebben.
-3. Start **Release to TestFlight** met alleen `upload_build` aan. Deze build toont testadvertenties en de testmodus.
+3. Start **Release to TestFlight** met `upload_build` en `test_ads` aan. Deze build toont testadvertenties en de testmodus.
 
 ## Eenmalig: voor de website
 In GitHub, Settings → Secrets and variables → Actions:
@@ -21,9 +21,9 @@ In GitHub, Settings → Secrets and variables → Actions:
 - **Variable** (tabblad *Variables*) `FTP_DIR`: de map achter `vandijkcloud.nl/Globble/`, gezien vanuit die gebruiker en met een `/` aan het eind. Meestal `/Globble/`. Zit de gebruiker vast op de map `Globble` zelf, dan is het `/`. De hoofdletter telt.
 
 ## Voor de App Store
-1. **AdMob:** maak een account, een iOS-app en een advertentieblok *Rewarded*. Vervang in `ios/App/App/Info.plist` de waarden van `GADApplicationIdentifier` en `GlobbleRewardedAdUnit`. Met eigen ID's verdwijnt de testmodus vanzelf. Klik nooit op je eigen echte advertenties.
+1. **AdMob:** de ID's van Globble staan in `ios/App/App/Info.plist`. Wil je zelf testen, maak dan een build met `test_ads` aan; die toont testadvertenties en de testmodus. Dien alleen een build in **zonder** `test_ads`, en tik nooit op je eigen echte advertenties. Koppel de app in AdMob zodra hij in de App Store staat.
 2. **Toestemming:** maak in AdMob onder *Privacy & messaging* het Europese toestemmingsbericht aan. Zonder dat bericht krijgen Europese spelers geen filmpjes.
-3. **app-ads.txt:** zet de regel die AdMob geeft op `https://vandijkcloud.nl/app-ads.txt`.
+3. **app-ads.txt:** op `https://vandijkcloud.nl/app-ads.txt` hoort deze regel te staan: `google.com, pub-1367249274068663, DIRECT, f08c47fec0942fa0`. De FTP-gebruiker van Globble kan daar niet bij, dus dit gaat met de hand.
 4. **Munten:** de overeenkomst voor betaalde apps moet actief zijn. Start daarna de release-workflow met `push_iap`. Koppel de drie muntpakketten en *No Ads* (€6,99) en *Starter Pack* (€2,99) bij de eerste inzending aan de versie. Prijzen en teksten staan in `AppStore/iap.json` en `AppStore/iap/`.
 5. **Winkelteksten:** vul eerst de App Review-contactgegevens in, anders loopt fastlane vast. Start daarna met `push_metadata`.
 6. **Website:** zie hieronder. Zonder werkende privacypagina keurt Apple de app af.

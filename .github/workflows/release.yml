@@ -19,6 +19,10 @@ on:
         description: Archive and upload a build to TestFlight
         type: boolean
         default: true
+      test_ads:
+        description: Show Google's test ads and the test mode (for TestFlight only, never for the App Store)
+        type: boolean
+        default: false
       push_metadata:
         description: Push the store text and screenshots
         type: boolean
@@ -102,8 +106,14 @@ jobs:
         run: |
           npm ci
           npx cap sync ios
-          if grep -q 3940256099942544 ios/App/App/Info.plist; then
-            echo "::warning::This build shows Google's TEST ads. Put your own AdMob IDs in Info.plist before the App Store release (RELEASE.md)."
+          plist=ios/App/App/Info.plist
+          if [ "${{ inputs.test_ads }}" = "true" ]; then
+            /usr/libexec/PlistBuddy -c "Set :GADApplicationIdentifier ca-app-pub-3940256099942544~1458002511" \
+              -c "Set :GlobbleRewardedAdUnit ca-app-pub-3940256099942544/1712485313" "$plist"
+            echo "::warning::This build shows Google's TEST ads. Do not submit it to the App Store."
+          elif grep -q 3940256099942544 "$plist"; then
+            echo "::error::Info.plist still holds Google's test ad IDs."
+            exit 1
           fi
 
       - name: Archive

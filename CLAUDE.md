@@ -5,7 +5,7 @@
 ## Afspraken
 - Werk rechtstreeks op `master`, zonder pull requests, tot Pim zegt dat PR's nodig zijn.
 - Geen bouwstap: `www/` is het hele spel en werkt offline, als website en later in de app.
-- In de app komen filmpjes van AdMob (nu met test-ID's), op de website is het een herkenbare testreclame. Nooit reclame tijdens het spelen, alleen vrijwillig voor een beloning.
+- In de app komen filmpjes van AdMob (debug-builds en `test_ads`-releases tonen testadvertenties), op de website is het een herkenbare testreclame. Nooit reclame tijdens het spelen, alleen vrijwillig voor een beloning.
 - Zet geen sleutels of wachtwoorden in de repo.
 
 ## App

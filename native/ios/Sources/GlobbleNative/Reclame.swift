@@ -6,7 +6,7 @@ import UserMessagingPlatform
 /// Vrijwillige beloningsfilmpjes van Google AdMob.
 ///
 /// De ID's staan in Info.plist: `GADApplicationIdentifier` en `GlobbleRewardedAdUnit`.
-/// Zolang daar Google's test-ID's staan, komen er alleen testadvertenties.
+/// Debug-builds en releases met `test_ads` tonen alleen testadvertenties.
 @MainActor
 final class Reclame: NSObject, FullScreenContentDelegate {
     static let shared = Reclame()
@@ -15,7 +15,12 @@ final class Reclame: NSObject, FullScreenContentDelegate {
 
     private static let testApp = "ca-app-pub-3940256099942544~1458002511"
     private let appID = Bundle.main.object(forInfoDictionaryKey: "GADApplicationIdentifier") as? String ?? ""
+    #if DEBUG
+    // Tijdens het ontwikkelen nooit echte advertenties: eigen vertoningen en tikken zijn tegen de regels van AdMob.
+    private let blok = "ca-app-pub-3940256099942544/1712485313"
+    #else
     private let blok = Bundle.main.object(forInfoDictionaryKey: "GlobbleRewardedAdUnit") as? String ?? ""
+    #endif
 
     private var klaarVoorReclame = false
     private var filmpje: RewardedAd?
@@ -24,7 +29,13 @@ final class Reclame: NSObject, FullScreenContentDelegate {
     private var laadt = false
     private var wachter: CheckedContinuation<Bool, Error>?
 
-    var isTest: Bool { appID == Self.testApp }
+    var isTest: Bool {
+        #if DEBUG
+        return true
+        #else
+        return appID == Self.testApp
+        #endif
+    }
 
     var privacyKnopNodig: Bool {
         ConsentInformation.shared.privacyOptionsRequirementStatus == .required

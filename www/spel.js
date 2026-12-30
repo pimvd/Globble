@@ -64,10 +64,10 @@ const patch=(m,ground)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
  wq=instanceMatrix*wq;
  #endif
  vW=(modelMatrix*wq).xyz;
- // wat boven het gat hangt of erin valt, blijft gewoon zichtbaar
+ // wat kantelt of valt blijft gewoon zichtbaar; wat nog te groot is en rechtop voor het gat staat, wordt doorzichtig
  vVrij=0.;
  #ifdef USE_INSTANCING
- vVrij=distance(instanceMatrix[3].xz,hole.xy)<hole.z?1.:0.;
+ vVrij=distance(instanceMatrix[3].xz,hole.xy)<hole.z&&(instanceMatrix[3].y<-.02||length(instanceMatrix[1].xz)>.15*length(instanceMatrix[1].xyz))?1.:0.;
  #endif`);
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying float vVrij;uniform vec3 hole;uniform vec3 eye;').replace('void main() {','void main() {\n'+(ground?'if(distance(vW.xz,hole.xy)<hole.z)discard;':
  `vec3 hp=vec3(hole.x,.2,hole.y),ax=hp-eye;float t=dot(vW-eye,ax)/dot(ax,ax);
@@ -223,7 +223,7 @@ const X=i=>50+Math.sin(i*1.05+.4)*31,Y=i=>44+i*74;
 const kaart=naar=>{mode='kaart';const nu=huidig();$('munten').innerHTML=munt(S.munten);
  $('landen').innerHTML=LANDEN.map((l,c)=>{const b=c*PER_LAND,vrij=open(b),som=Array.from({length:PER_LAND},(_,n)=>ster(b+n)).reduce((a,v)=>a+v,0);
   const pt=Array.from({length:PER_LAND},(_,n)=>[X(n+c*3),Y(PER_LAND-1-n)]);let d=`M50 -20`;let[px,py]=[50,-20];for(const[x,y]of[...[...pt].reverse(),[50,Y(9)+74]]){d+=`C${px} ${(py+y)/2} ${x} ${(py+y)/2} ${x} ${y}`;[px,py]=[x,y]}
-  return`<section style="background:${l.bg}"${vrij?'':' class="dicht"'}><header><div><h2>${t(l.naam)}</h2><p>${vrij?t('{0} van 30 sterren',som):t('Speel eerst {0} uit',t(LANDEN[c-1].naam))}</p>${(n=>n?`<button class="beter" data-land="${c}">${n===1?t('1 level kan nog beter'):t('{0} levels kunnen nog beter',n)}</button>`:'')(Array.from({length:PER_LAND},(_,n)=>ster(b+n)).filter(x=>x===1||x===2).length)}</div><img alt="" data-c="${c}" src="prenten/top-${c}.webp"></header>
+  return`<section style="background:${l.bg}"${vrij?'':' class="dicht"'}><header><div><h2${t(l.naam).length>8?' class="lang"':''}>${t(l.naam)}</h2><p>${vrij?t('{0} van 30 sterren',som):t('Speel eerst {0} uit',t(LANDEN[c-1].naam))}</p>${(n=>n?`<button class="beter" data-land="${c}">${n===1?t('1 level kan nog beter'):t('{0} levels kunnen nog beter',n)}</button>`:'')(Array.from({length:PER_LAND},(_,n)=>ster(b+n)).filter(x=>x===1||x===2).length)}</div><img alt="" data-c="${c}" src="prenten/top-${c}.webp"></header>
   <div class="pad"><b class="hier" aria-hidden="true" style="${X(c*3)>50?'left':'right'}:20px">${t(l.naam)}</b><svg viewBox="0 0 100 784" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>${pt.map(([x,y],n)=>{const i=b+n,o=open(i);return`<button class="knoop${i===nu&&!S.test?' nu':''}${ster(i)===3?' vol':''}${n===9?' eind':''}" style="left:${x}%;top:${y}px" data-i="${i}"${o?'':' disabled'} aria-label="${t(o?'{0}, level {1}':'{0}, level {1}, nog dicht',t(l.naam),n+1)}">${n+1}${ster(i)?sterren(ster(i)):''}</button>`}).join('')}</div></section>`}).join('');
  $('test').checked=S.test;$('speel').lastChild.textContent=t('Speel level {0}',nu%PER_LAND+1);stijlKnop();toon('kaart');const doel=$('landen').querySelector(`[data-i="${naar??nu}"]`);if(doel)$('kaart').scrollTop=doel.getBoundingClientRect().top-$('kaart').getBoundingClientRect().top+$('kaart').scrollTop-innerHeight*.55;};
 let L=null;

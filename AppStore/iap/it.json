@@ -1,0 +1,22 @@
+{
+  "klein": {
+    "name": "500 monete",
+    "description": "Monete per i poteri del gioco"
+  },
+  "midden": {
+    "name": "1500 monete",
+    "description": "Monete per i poteri del gioco"
+  },
+  "groot": {
+    "name": "4000 monete",
+    "description": "Monete per i poteri del gioco"
+  },
+  "zonderreclame": {
+    "name": "Senza pubblicità",
+    "description": "Tutti i premi senza guardare video"
+  },
+  "startpakket": {
+    "name": "Pacchetto iniziale",
+    "description": "1000 monete, poteri e una skin unica"
+  }
+}

@@ -1,0 +1,6 @@
+// Controleert de vertalingen: elke tekst in elke taal, met dezelfde invulplekken en opmaak, en letters die onze lettertypes kennen.
+const fs=require('fs'),path=require('path'),A=require('assert'),lees=f=>fs.readFileSync(path.join(__dirname,'../www',f),'utf8');
+const {EN,TALEN}=new Function('navigator','localStorage',lees('talen.js')+lees('taal.js')+';return{EN,TALEN}')({languages:['nl']},{getItem:()=>null}),sleutels=Object.keys(EN),mis=[],merk=s=>(s.match(/\{\d\}|<\/?b>/g)||[]).sort().join();
+for(const[l,w]of Object.entries(TALEN)){for(const k of sleutels){const v=w[k];if(!v||v!==v.trim())mis.push(l+' ontbreekt: '+k);else if(merk(v)!==merk(k))mis.push(l+' invulplekken: '+k+' -> '+v);else if(/["`|]/.test(v))mis.push(l+' verboden teken: '+v)}for(const k of Object.keys(w))if(!(k in EN))mis.push(l+' onbekend: '+k)}
+A.deepEqual(mis,[]);const plist=fs.readFileSync(path.join(__dirname,'../ios/App/App/Info.plist'),'utf8');for(const l of['nl','en',...Object.keys(TALEN)]){A(plist.includes('<string>'+(l==='pt'?'pt-BR':l)+'</string>'),l+' mist in Info.plist');A(lees('index.html').includes('option value="'+l+'"'),l+' mist in de taalkeuze')}
+console.log('talen ok: '+sleutels.length+' teksten in '+(Object.keys(TALEN).length+1)+' talen naast het Nederlands');

@@ -1,0 +1,22 @@
+{
+  "klein": {
+    "name": "500 pièces",
+    "description": "Pièces pour les bonus du jeu"
+  },
+  "midden": {
+    "name": "1500 pièces",
+    "description": "Pièces pour les bonus du jeu"
+  },
+  "groot": {
+    "name": "4000 pièces",
+    "description": "Pièces pour les bonus du jeu"
+  },
+  "zonderreclame": {
+    "name": "Sans pub",
+    "description": "Toutes les récompenses sans vidéo"
+  },
+  "startpakket": {
+    "name": "Pack de départ",
+    "description": "1000 pièces, des bonus et un skin unique"
+  }
+}

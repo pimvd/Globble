@@ -1,0 +1,22 @@
+{
+  "klein": {
+    "name": "500 Münzen",
+    "description": "Münzen für Power-ups im Spiel"
+  },
+  "midden": {
+    "name": "1500 Münzen",
+    "description": "Münzen für Power-ups im Spiel"
+  },
+  "groot": {
+    "name": "4000 Münzen",
+    "description": "Münzen für Power-ups im Spiel"
+  },
+  "zonderreclame": {
+    "name": "Ohne Werbung",
+    "description": "Alle Belohnungen ohne Videos"
+  },
+  "startpakket": {
+    "name": "Starterpaket",
+    "description": "1000 Münzen, Power-ups, besonderer Skin"
+  }
+}

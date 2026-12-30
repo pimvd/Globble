@@ -246,7 +246,7 @@ let nieuw=0;
 const win=()=>{mode='win';const i=L.i,p=left/L.tijd,n=verlengd?1:p>=.4?3:p>=.18?2:1,oud=ster(i);nieuw=Math.max(0,n-oud)*20+5;const landVol=n>oud&&Opslag.landSter(S,land.naam)+n-oud===30;if(n>oud)S.ster[sleutel(i)]=n;if(landVol)meld(t('Nieuwe landskin: {0}',t(land.naam)));bij('munten',nieuw);bewaar();
  $('w-t').textContent=L.n===PER_LAND?t('{0} is op!',t(land.naam)):t('Level gehaald!');$('w-s').innerHTML=sterren(n);
  const vol=LANDEN[L.ci+1];$('w-p').innerHTML=(L.n===PER_LAND?vol?t('Volgende bestemming: {0}.',t(vol.naam))+' ':t('Je hebt de hele wereld opgeslokt.')+' ':'')+t('Nog {0} over. Je verdient {1}',tijd(left),munt(nieuw));
- $('w-n').hidden=i+1>=TOTAAL;$('w-a').hidden=false;klinkt('sterren',{n});toon('win');if(L.n===PER_LAND&&n>1)App.beoordeel()};
+ $('w-n').hidden=i+1>=TOTAAL;$('w-a').hidden=false;klinkt('sterren',{n});toon('win');if(App.native&&!verlengd&&Opslag.magVragen(S,n)){const dit=L;setTimeout(()=>{if(mode==='win'&&L===dit&&$('ad').hidden&&$('wacht').hidden)App.beoordeel()},2600)}bewaar()};
 const loseKnop=()=>{toonSaldo();$('l-k').innerHTML=S.munten<30?t('Munten halen'):t('Voor {0}',munt(30))};
 const lose=()=>{mode='lose';mislukt.add(L.i);{const G=Object.entries(lev.doel);$('l-g').innerHTML=doelen().map((x,i)=>`<li${!lev.maat&&(tel[G[i][0]]||0)>=G[i][1]?' class="ok"':''}>${x}</li>`).join('')}$('l-x').hidden=verlengd;loseKnop();klinkt('opnieuw');toon('lose')};
 const verder=()=>{verlengd=true;left=20;mode='play';hudS='';toon();hud()};

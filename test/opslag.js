@@ -14,6 +14,10 @@ const nieuw=O.lees(JSON.parse(JSON.stringify(x)),'nieuwe-iphone');O.boek(nieuw,'
 // startpakket en power-uppakket
 {const S=O.lees(null,'a'),T=O.lees(null,'b'),d={id:'diamant',prijs:0,pakket:true};A(!O.heeftSkin(S,d));A(!O.koopSkin(S,d),'niet los te krijgen');A(O.geefStart(S));A(!O.geefStart(S));O.geefStart(T);O.voegToe(S,T);A.equal(S.munten,1100,'op twee toestellen telt het één keer');A.equal(S.kracht.reus,5);A.equal(O.vrij(S),false);A(O.heeftSkin(S,d));A(O.koopPak(S));A.equal(S.munten,200);A.equal(S.kracht.stop,10);A(!O.koopPak(S))
  const l={id:'land-X',naam:'X',land:0,prijs:0};for(let i=1;i<=10;i++)S.ster['X-'+i]=3;A(O.heeftSkin(S,l));S.ster['X-4']=2;A(!O.heeftSkin(S,l));A(!O.koopSkin(S,l))}
+// vragen om een beoordeling
+{const D=864e5,t0=1.8e12;let S=O.lees(null,'a');A.deepEqual([3,3,3,1,3,3].map(n=>O.magVragen(S,n,t0)),[false,false,false,false,true,false],'na 4 levels, maar niet na een krappe winst');
+ for(let i=0;i<20;i++)A(!O.magVragen(S,3,t0+30*D),'niet binnen 60 dagen');A(O.magVragen(S,3,t0+61*D));A.deepEqual(O.lees(JSON.parse(JSON.stringify(S)),'a').vraag,S.vraag);
+ S=O.lees(null,'b');A(!O.magVragen(S,3,t0));A(O.magVragen(S,3,t0+3*D),'na 3 dagen al bij het tweede level');A(!O.cloud(S).includes('vraag'))}
 // dagelijks cadeau
 {const S=O.lees(null,'a'),d=(m,x,u=12)=>new Date(2027,m-1,x,u);A.equal(O.pakCadeau(S,1,d(1,1)).munten,20);A.equal(S.munten,120);A.equal(O.pakCadeau(S,1,d(1,1,23)),null,'één per dag');A.equal(O.pakCadeau(S,2,d(1,2,0)).munten,50,'dubbel');A.equal(O.pakCadeau(S,1,d(1,9)).munten,30,'overslaan kost niets');
  for(const x of[10,11,12])O.pakCadeau(S,1,d(1,x));const w=O.pakCadeau(S,1,d(1,13));A.deepEqual(w,{munten:60,reus:1});A.equal(S.kracht.reus,3);A.equal(O.pakCadeau(S,1,d(1,14)).munten,20,'begint opnieuw');

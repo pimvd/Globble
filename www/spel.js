@@ -142,6 +142,10 @@ const wallG=new T.CylinderGeometry(1,.86,1,48,6,true).translate(0,-.5,0);
 const verf=(g,[boven,onder])=>{const p=g.attributes.position,c=[],a=new T.Color(boven),b=new T.Color(onder),q=new T.Color();for(let i=0;i<p.count;i++){q.copy(a).lerp(b,Math.min(1,-p.getY(i)*1.5));c.push(q.r,q.g,q.b)}g.setAttribute('color',new T.Float32BufferAttribute(c,3))};verf(wallG,SKINS[0].wand);
 const wall=new T.Mesh(wallG,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide})),floor=new T.Mesh(new T.CircleGeometry(1,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#120b1f'}));
 const ringG=new T.RingGeometry(.97,1.09,64).rotateX(-Math.PI/2),ring=new T.Mesh(ringG,new T.MeshBasicMaterial({color:'#ff6a13'})),pulse=new T.Mesh(ringG,new T.MeshBasicMaterial({color:'#fff8ea',transparent:true,depthWrite:false}));pulse.visible=false;scene.add(wall,floor,ring,pulse);
+/* pijltje dat laat zien welke kant het gat op gaat; ligt buiten de rand, ook buiten uitstekende skins, en is nooit verstopt achter een huis */
+const pijlVorm=k=>new T.ShapeGeometry(new T.Shape([[-.42,.62],[.68,0],[-.42,-.62],[-.2,0]].map(([x,y])=>new T.Vector2(x*k-(k-1)*.1,y*k)))).rotateX(-Math.PI/2),pijl=new T.Group();
+for(const[k,kleur,n]of[[1.42,'#17357a',8],[1,'#ff6a13',9]]){const m=new T.Mesh(pijlVorm(k),new T.MeshBasicMaterial({color:kleur,transparent:true,depthTest:false,depthWrite:false}));m.renderOrder=n;pijl.add(m)}pijl.visible=false;scene.add(pijl);
+const pijlTeken=()=>{const v=Math.hypot(vx,vz)/speed(R),z=mode==='play'||mode==='pause'?Math.min(1,Math.max(0,v-.08)*4):0;pijl.visible=z>.01;if(!pijl.visible)return;const m=.36*R+.32,d=R*1.45+m;pijl.position.set(hx+vx/v/speed(R)*d,.25,hz+vz/v/speed(R)*d);pijl.rotation.y=Math.atan2(-vz,vx);pijl.scale.setScalar(m);for(const c of pijl.children)c.material.opacity=z*.95};
 /* de rand van de gekozen skin; bij een power-up komt er een gekleurde ring omheen */
 const matS=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),rand=new T.Mesh(new T.BufferGeometry(),matS);rand.frustumCulled=false;scene.add(rand);
 const skinNu=()=>[...SKINS,...LANDSKINS].find(k=>k.id===S.skin&&Opslag.heeftSkin(S,k))||SKINS[0],fxNu=()=>EFFECTEN.find(k=>k.id===S.effect&&Opslag.heeftSkin(S,k))||EFFECTEN[0];let skin=null;
@@ -334,7 +338,7 @@ const draw=dt=>{if(kwijt())return;const menu=mode==='pre'||(mode==='shop'),tan=M
  if(!calm)spin+=dt*.7;
  if(sails){const z=mills[0].m.geometry.z;mills.forEach((o,i)=>{if(o.s===2)M4.copy(nil);else{M4.fromArray(o.M);M4.multiply(m2.makeRotationZ(spin+i).scale(sv.set(z,z,z)).setPosition(0,10.4*z,2.8*z))}sails.setMatrixAt(i,M4)});sails.instanceMatrix.needsUpdate=true}
  if(sayT>0&&(sayT-=dt)<=0)$('say').classList.remove('on');
- if(mode==='play')wijs();fxTeken(dt);gl.render(scene,cam)};
+ if(mode==='play')wijs();pijlTeken();fxTeken(dt);gl.render(scene,cam)};
 // wijzer naar het dichtstbijzijnde doel dat buiten beeld staat
 const wijs=()=>{let t=null,b=1e9,zicht=false;for(const o of objs){if(o.s||!(lev.zen?objs.length-op<=60:lev.doel[o.k]>(tel[o.k]||0)))continue;const d=(o.x-hx)**2+(o.z-hz)**2;if(d<b){b=d;t=o}}
  if(t){tmp.set(t.x,1,t.z).project(cam);zicht=Math.abs(tmp.x)<.95&&tmp.y<.72&&tmp.y>-.9}
@@ -369,7 +373,7 @@ const hot=self.claude?.hot;
 hot?.snapshot?.(()=>mode==='play'||mode==='pause'?{i:L.i,c:objs.length,pts,lvl,left,hx,hz,tel,verlengd,e:objs.flatMap((o,i)=>o.s?[i]:[])}:{});
 const start=d=>{$('laad').hidden=true;if(d&&d.i>=0&&d.i<ALLE&&open(d.i)){pre(d.i);if(objs.length===d.c){({pts,lvl,left,hx,hz,tel,verlengd}=d);if(lev.zen)left=Infinity;op=Object.values(tel).reduce((a,n)=>a+n,0);R=RAD[lvl];for(const i of d.e)gone(objs[i]);mode='pause';hudS='';hud();draw(0);toon('paused')}}else kaart();requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data);
-self.slokop={groei:r=>{lvl=Math.max(0,RAD.findIndex((x,i)=>i===9||RAD[i+1]>r));pts=COST[lvl]},maakPrent,prent,ALLES,zetGat:(x,z)=>{hx=x;hz=z;vx=vz=0},kleed,zetSkin:id=>{S.skins[id]=1;S.skin=id;kleed()},zetEffect:id=>{S.skins[id]=1;S.effect=id;fxKies()},get deeltjes(){return fxP.length},get kleuren(){return fxI?fxI.instanceColor.count:0},zeven:v=>{zeven=v},Reclame,ontvang,haalOp,pre,begin,step,draw,kaart,gebruik:k=>aan[k]=10,get objs(){return objs},get lev(){return lev},geo,SOORT,naam,get s(){return{mode,pts,lvl,left,klok,R,hx,hz,tel,einde,EDGE,munten:S.munten,avail,dpr,tris:gl.info.render.triangles}},zet:(t)=>left=t};
+self.slokop={groei:r=>{lvl=Math.max(0,RAD.findIndex((x,i)=>i===9||RAD[i+1]>r));pts=COST[lvl]},maakPrent,prent,ALLES,zetGat:(x,z)=>{hx=x;hz=z;vx=vz=0},kleed,zetSkin:id=>{S.skins[id]=1;S.skin=id;kleed()},zetEffect:id=>{S.skins[id]=1;S.effect=id;fxKies()},get deeltjes(){return fxP.length},get kleuren(){return fxI?fxI.instanceColor.count:0},zeven:v=>{zeven=v},Reclame,ontvang,haalOp,pre,begin,step,draw,kaart,gebruik:k=>aan[k]=10,get objs(){return objs},get lev(){return lev},get pijl(){return pijl.visible?{x:pijl.position.x-hx,z:pijl.position.z-hz,hoek:pijl.rotation.y,sterkte:pijl.children[0].material.opacity}:null},geo,SOORT,naam,get s(){return{mode,pts,lvl,left,klok,R,hx,hz,tel,einde,EDGE,munten:S.munten,avail,dpr,tris:gl.info.render.triangles}},zet:(t)=>left=t};
 };
 vertaalPagina();
 if(T)App.laad().then(o=>{if(App.native)S=o.json?Opslag.lees(o.json,o.toestel):Opslag.lees(bron,o.toestel);boot()});else $('laad').textContent=t('Laden mislukt. Vernieuw de pagina.');

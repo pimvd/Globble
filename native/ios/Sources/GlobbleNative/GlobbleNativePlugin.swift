@@ -16,6 +16,7 @@ public class GlobbleNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "cloudLaad", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cloudBewaar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "beoordeel", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "geluidInfo", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "startReclame", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "beloning", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "privacyKeuze", returnType: CAPPluginReturnPromise),
@@ -33,6 +34,8 @@ public class GlobbleNativePlugin: CAPPlugin, CAPBridgedPlugin {
     private var cloudWachter: NSObjectProtocol?
 
     override public func load() {
+        Task { @MainActor in Geluid.begin() }
+
         // Een ander toestel heeft iets in iCloud gezet: het spel voegt het samen.
         cloudWachter = NotificationCenter.default.addObserver(
             forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
@@ -115,6 +118,16 @@ public class GlobbleNativePlugin: CAPPlugin, CAPBridgedPlugin {
                 AppStore.requestReview(in: scene)
             }
             call.resolve()
+        }
+    }
+
+    // MARK: Geluid
+
+    /// Zet de geluidssessie opnieuw aan en vertelt hoe hard en waarheen het geluid gaat.
+    @objc func geluidInfo(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            Geluid.zetAan()
+            call.resolve(Geluid.info)
         }
     }
 

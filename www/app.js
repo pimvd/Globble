@@ -15,6 +15,7 @@ return{native,PAKKET,ZONDER,START,gekocht:false,start:false,vrij:()=>false,get z
  laad:async()=>{if(!native)return{};const r=await roep('laad').catch(()=>({}));let json=null;try{json=JSON.parse(r.json||'null')}catch(e){}return{json,toestel:r.toestel}},
  // undefined: iCloud niet bereikbaar, null: nog leeg
  cloudLaad:async()=>{try{const j=(await roep('cloudLaad')).json;return j?JSON.parse(j):null}catch(e){return undefined}},cloudBewaar:json=>roep('cloudBewaar',{json}).catch(()=>{}),
+ geluidInfo:async()=>native?roep('geluidInfo').catch(()=>null):null,
  beoordeel:()=>{if(native)roep('beoordeel').catch(()=>{})},
  bewaar:json=>native?roep('bewaar',{json}):Promise.resolve(),
  async startReclame(){if(!native)return;try{const r=await roep('startReclame',{laden:!this.zonder});this.test=r.test;this.privacyKnop=r.privacyKnop}catch(e){}},

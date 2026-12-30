@@ -108,6 +108,7 @@ final class Reclame: NSObject, FullScreenContentDelegate {
     }
 
     func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) {
+        Geluid.zetAan()
         wachter?.resume(returning: verdiend)
         wachter = nil
         Task { try? await laad() }

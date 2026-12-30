@@ -278,3 +278,18 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
+
+## Geluidsopnames
+
+`www/opnames.js` bevat bewerkte fragmenten uit pakketten van OpenGameArt.org, allemaal onder [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (publiek domein, naamsvermelding niet verplicht). Welke fragmenten staat in `scripts/maak_geluiden.py`.
+
+- [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx)
+- [100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2)
+- [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx)
+- [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx)
+- [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx)
+- [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx)
+- [Interface Sounds (Kenney)](https://opengameart.org/content/interface-sounds)
+- [50 RPG sound effects (Kenney)](https://opengameart.org/content/50-rpg-sound-effects)
+- [85 Short music jingles (Kenney)](https://opengameart.org/content/85-short-music-jingles)
+- [63 Digital sound effects (Kenney)](https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc)

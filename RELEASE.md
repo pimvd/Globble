@@ -30,13 +30,19 @@ In GitHub, Settings → Secrets and variables → Actions:
 7. **Met de hand in App Store Connect:** subcategorieën (Casual, Puzzle), leeftijdsvragenlijst (geen geweld, gokken of chat; wel *advertenties* en aankopen) en App Privacy, zie hieronder. Kies niet de categorie *Kids*: daar gelden strenge regels voor reclame.
 
 ## App Privacy
-"Data Not Collected" klopt niet door AdMob. Google noemt voor zijn SDK deze gegevens ([bron](https://developers.google.com/admob/ios/privacy/data-disclosure), nalezen vlak voor de inzending):
-- Coarse Location (afgeleid van het IP-adres)
-- Device ID
-- Product Interaction en Advertising Data
-- Crash Data en Performance Data
+Overgenomen uit de privacybestanden van Google in build 18 (`GoogleMobileAds` en `UserMessagingPlatform`). Controleer ze opnieuw na een update van de SDK.
 
-Doelen: Third-Party Advertising en Analytics. Google zegt niet of dit "linked" of "tracking" is; bepaal dat met Apple's uitleg. De app vraagt geen trackingtoestemming en vraagt alleen niet-gepersonaliseerde advertenties aan. iCloud telt niet mee: die gegevens staan in het account van de speler en wij kunnen er niet bij.
+| Gegeven | Doelen | Gekoppeld aan identiteit |
+| --- | --- | --- |
+| Coarse Location | Third-Party Advertising, Developer's Advertising, Analytics, App Functionality | ja |
+| Device ID | Third-Party Advertising, Developer's Advertising, Analytics | ja |
+| Product Interaction | Third-Party Advertising, Developer's Advertising, Analytics, App Functionality | ja |
+| Advertising Data | Third-Party Advertising, Developer's Advertising, Analytics | ja |
+| Crash Data | Analytics | nee |
+| Performance Data | Third-Party Advertising, Developer's Advertising, Analytics, App Functionality | nee |
+| Other Diagnostic Data | Third-Party Advertising, Developer's Advertising, Analytics | nee |
+
+Tracking: overal **nee**. Google zet Device ID in zijn bestand op tracking, maar dat gaat over de reclame-ID van Apple. Die krijgt de app niet, want hij vraagt geen trackingtoestemming (ATT). Ga je die ooit wel vragen, dan verandert dit antwoord. iCloud en aankopen tellen niet mee: die gegevens komen niet bij ons terecht.
 
 ## Notities voor App Review (plakken)
 > Drag anywhere to move the hole. Swallow objects to grow and reach the goal before time runs out. No sign-in needed. Rewarded videos are always optional and only start after the player taps a button. Coin packs are consumables and No Ads and Starter Pack are one-time purchases that can be restored, in the Coins tab of the shop at the top right of the map. Progress syncs through iCloud key-value storage.

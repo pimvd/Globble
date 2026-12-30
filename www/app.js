@@ -10,7 +10,8 @@ let vorige=0;
 const ZONDER='com.pvd.globble.zonderreclame';
 // eenmalig te koop: munten, power-ups en de skin Diamant (zie Opslag.START)
 const START='com.pvd.globble.startpakket';
-return{native,PAKKET,ZONDER,START,gekocht:false,start:false,vrij:()=>false,get zonder(){return this.gekocht||this.vrij()},test:!native&&location.hostname!=='vandijkcloud.nl',privacyKnop:false,
+return{native,PAKKET,ZONDER,START,gekocht:false,start:false,vrij:()=>false,get zonder(){return this.gekocht||this.vrij()},test:!native&&(location.hostname!=='vandijkcloud.nl'||/[?&]test\b/.test(location.search)), // op de website alleen met ?test achter het adres
+privacyKnop:false,
  tik:s=>{const n=performance.now();if(n-vorige>70){vorige=n;tik('impact',{style:s})}},juich:()=>tik('notification',{type:'SUCCESS'}),
  laad:async()=>{if(!native)return{};const r=await roep('laad').catch(()=>({}));let json=null;try{json=JSON.parse(r.json||'null')}catch(e){}return{json,toestel:r.toestel}},
  // undefined: iCloud niet bereikbaar, null: nog leeg

@@ -58,15 +58,20 @@ const sun=new T.DirectionalLight('#fff0d2',.5);sun.castShadow=true;sun.shadow.ma
 /* ---- Shaders: het gat in de grond, en gebouwen die doorkijk geven als ze ervoor staan ---- */
 const U={hole:{value:new V(0,0,.6)},eye:{value:new V()}};
 const patch=(m,ground)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
- s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <project_vertex>',`#include <project_vertex>
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying float vVrij;uniform vec3 hole;').replace('#include <project_vertex>',`#include <project_vertex>
  vec4 wq=vec4(transformed,1.);
  #ifdef USE_INSTANCING
  wq=instanceMatrix*wq;
  #endif
- vW=(modelMatrix*wq).xyz;`);
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform vec3 hole;uniform vec3 eye;').replace('void main() {','void main() {\n'+(ground?'if(distance(vW.xz,hole.xy)<hole.z)discard;':
+ vW=(modelMatrix*wq).xyz;
+ // wat boven het gat hangt of erin valt, blijft gewoon zichtbaar
+ vVrij=0.;
+ #ifdef USE_INSTANCING
+ vVrij=distance(instanceMatrix[3].xz,hole.xy)<hole.z?1.:0.;
+ #endif`);
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying float vVrij;uniform vec3 hole;uniform vec3 eye;').replace('void main() {','void main() {\n'+(ground?'if(distance(vW.xz,hole.xy)<hole.z)discard;':
  `vec3 hp=vec3(hole.x,.2,hole.y),ax=hp-eye;float t=dot(vW-eye,ax)/dot(ax,ax);
- if(hole.z<4.3&&t<.985&&vW.y>1.8&&distance(vW,eye+ax*t)<hole.z*1.5+1.&&mod(floor(gl_FragCoord.x*.5)+floor(gl_FragCoord.y*.5),2.)<.5)discard;`))};
+ if(vVrij<.5&&hole.z<4.3&&t<.985&&vW.y>1.8&&distance(vW,eye+ax*t)<hole.z*1.5+1.&&mod(floor(gl_FragCoord.x*.5)+floor(gl_FragCoord.y*.5),2.)<.5)discard;`))};
  m.customProgramCacheKey=()=>ground?'g':'o';return m};
 const matO=patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),false),matG=patch(new T.MeshLambertMaterial({vertexColors:true}),true);
 
@@ -78,7 +83,11 @@ const modellen=l=>{const B=Vorm.straat,M={};
  M.boot=l.boot[1].map(c=>()=>B[l.boot[0]](c));M.huis=l.huizen.map(h=>()=>Vorm.huis(...h));M.bus=[()=>Vorm[l.bus[0]](l.bus[1])];M.groot=[()=>Vorm.groot[l.groot[0]](...l.groot[1])];M.top=[()=>Vorm.top[l.top[0]]()];return M};
 let cache={},cacheLand=null;
 const geo=(l,k,v)=>{const id=k+v;if(cache[id])return cache[id];const g=Vorm.merge(modellen(l)[k][v]()),p=g.attributes.position;let r=0;for(let i=0;i<p.count;i++)r=Math.max(r,Math.hypot(p.getX(i),p.getZ(i)));
- const z=k==='top'?Math.min(1,9.9/r):SOORT[k].need*.96/r;g.scale(z,z,z);g.computeBoundingBox();g.z=z;g.h=g.boundingBox.max.y;return cache[id]=g};
+ const z=k==='top'?Math.min(1,9.9/r):SOORT[k].need*.96/r;g.scale(z,z,z);g.computeBoundingBox();g.z=z;g.h=g.boundingBox.max.y;
+ /* past = hoe groot het gat minstens moet zijn. Ronde dingen: hun hele omvang. Langwerpige dingen (fiets, auto, boot) duiken met één kant omlaag
+    naar binnen, dus daar telt hun dikte, met een ondergrens zodat het er geloofwaardig uit blijft zien. */
+ const b=g.boundingBox,lx=Math.max(b.max.x,-b.min.x),lz=Math.max(b.max.z,-b.min.z),lang=Math.max(lx,lz),smal=Math.min(lx,lz),n=SOORT[k].need;
+ g.lang=lang>1.35*smal&&k!=='huis'&&k!=='top'?lang:0;g.as=lx>=lz?0:1;g.past=g.lang?Math.min(n,Math.max(Math.hypot(smal,g.h/2),n*.68)):n;return cache[id]=g};
 
 /* ---- Een stad bouwen ---- */
 let objs=[],bouw=[],sails=null,mills=[],theTop=null,home=[0,0],EDGE=100,land=LANDEN[0],lev=null,avail={};
@@ -122,7 +131,7 @@ const bouwStad=L=>{
   else if(across&&(u+w/P)%3===0&&w!==half)at('bus',0,0,0);else{at('auto',-6,1.5,0);if(rnd()<.75)at('auto',4+rnd()*4,-1.5,Math.PI)}}
  const ground=new T.Mesh(Vorm.merge(flats),matG);ground.receiveShadow=true;ground.frustumCulled=false;scene.add(ground);bouw.push(ground);
  avail={};const groep={};for(const o of objs){avail[o.k]=(avail[o.k]||0)+1;(groep[o.k+'|'+o.v]=groep[o.k+'|'+o.v]||[]).push(o)}
- for(const g in groep){const[k,v]=g.split('|'),G=geo(l,k,+v),im=new T.InstancedMesh(G,matO,groep[g].length);im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);bouw.push(im);im.lijst=groep[g];for(const o of groep[g]){o.m=im;o.slot=-1;o.h=G.h;o.M=new Float32Array(16)}}
+ for(const g in groep){const[k,v]=g.split('|'),G=geo(l,k,+v),im=new T.InstancedMesh(G,matO,groep[g].length);im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);bouw.push(im);im.lijst=groep[g];for(const o of groep[g]){o.m=im;o.slot=-1;o.h=G.h;o.past=G.past;o.lang=G.lang;o.as=G.as;o.M=new Float32Array(16)}}
  theTop=objs.find(o=>o.k==='top');mills=l.groot[0]==='molen'?objs.filter(o=>o.k==='groot'):[];
  if(mills.length){const w=cache.wiek=cache.wiek||Vorm.merge(Vorm.wiek());sails=new T.InstancedMesh(w,matO,mills.length);sails.castShadow=true;sails.frustumCulled=false;scene.add(sails);bouw.push(sails)}
  // doelen nooit hoger dan wat er in de stad staat
@@ -159,7 +168,7 @@ const place=o=>{pos.set(o.x,o.y,o.z);if(o.q)Q.copy(o.q);else Q.setFromAxisAngle(
 const gone=o=>{o.s=2;if(o.slot>=0){o.m.setMatrixAt(o.slot,nil);o.m.instanceMatrix.needsUpdate=true}};
 const maat=()=>Math.min(9,lvl+(aan.reus>0?2:0));
 const reset=()=>{lvl=lev.s+(kies.has('groter')?2:0);pts=COST[lvl];left=lev.tijd+(kies.has('extra')?20:0);klok=shake=vx=vz=einde=0;verlengd=false;aan={stop:0,magneet:0,reus:0};R=RAD[lvl];[hx,hz]=home;active.clear();tel={};
- for(const o of objs){o.x=o.x0;o.z=o.z0;o.y=o.a=o.vy=o.s=0;o.w=false;o.q=o.om=null;place(o)}};
+ for(const o of objs){o.x=o.x0;o.z=o.z0;o.y=o.a=o.vy=o.s=0;o.w=false;o.q=o.om=null;o.kant=0;place(o)}};
 const say=(t,d=1.6)=>{$('say').textContent=t;$('say').classList.add('on');sayT=d};
 const klaar=()=>lev.maat?lvl>=lev.maat-1:Object.entries(lev.doel).every(([k,n])=>(tel[k]||0)>=n);
 let hudS='',terug='kaart';
@@ -178,19 +187,23 @@ const eat=o=>{fxSpat(o.t.need);o.s=1;o.vy=0;o.w=false;
    Met steun kiept het naar het gat toe en zakt het traag; zonder steun valt het recht naar beneden.
    Onder de grond duwen alleen de wanden: schuif je het gat opzij, dan neemt de wand het mee en gaat het tollen. */
 const draai=new T.Quaternion,as=new V;
+const lange=new V;
 const val=(o,dt)=>{const n=o.t.need,h=o.h,licht=1/Math.sqrt(.35+h*.22);let dx=hx-o.x,dz=hz-o.z,d=Math.hypot(dx,dz)||1e-6;dx/=d;dz/=d;
  const steun=Math.min(1,Math.max(0,1.8*(d+n*.9-R)/(n*.9)))*Math.max(0,1+o.y/(n*.7));
  if(steun>0){const k=steun*21*licht*dt;o.om.x+=dz*k;o.om.z-=dx*k;const g=Math.min(d,steun*(1.2+R*1.6)*dt);o.x+=dx*g;o.z+=dz*g;d-=g}
- o.vy+=(14+h*1.6)*(1-.8*steun)*dt;o.y-=o.vy*dt;
+ // te lang om plat door het gat te gaan: de kant die het verst boven het gat hangt duikt omlaag
+ let dwars=0;if(o.lang>R*.9&&o.y>-o.lang){lange.set(o.as?0:1,0,o.as?1:0).applyQuaternion(o.q);const hoe=Math.abs(lange.y);dwars=Math.max(0,1-hoe/.8);if(hoe<.93){if(!o.kant){const c=lange.x*dx+lange.z*dz;o.kant=Math.abs(c)*d>.06*o.lang?Math.sign(c):Math.random()<.5?-1:1}
+   const l=Math.hypot(lange.x,lange.z)||1,k=34*licht*(1-hoe)*dt*o.kant;o.om.x+=lange.z/l*k;o.om.z-=lange.x/l*k}}
+ const rem=Math.max(.8*steun,.93*dwars);o.vy+=(14+h*1.6)*(1-rem)*dt;o.y-=o.vy*dt;
  const ruimte=Math.max(0,R-n*.8);if(o.y<0&&d>ruimte){const p=(d-ruimte)*(1-Math.exp(-dt*20)),k=Math.min(9,p/dt/R*5)*licht*dt;o.x+=dx*p;o.z+=dz*p;o.om.x+=dz*k;o.om.z-=dx*k}
- const snel=o.om.length(),top=.5+3.4*licht;if(snel>top)o.om.multiplyScalar(top/snel);const w=Math.min(snel,top)*dt;if(w>1e-6)o.q.premultiply(draai.setFromAxisAngle(as.copy(o.om).normalize(),w));
+ const snel=o.om.length(),top=.5+(o.lang>R*.9?5.5:3.4)*licht;if(snel>top)o.om.multiplyScalar(top/snel);const w=Math.min(snel,top)*dt;if(w>1e-6)o.q.premultiply(draai.setFromAxisAngle(as.copy(o.om).normalize(),w));
  if(o.y<-h-R){gone(o);active.delete(o)}else place(o)};
 const step=(dt,ix,iz)=>{klok+=dt;for(const k in aan)aan[k]=Math.max(0,aan[k]-dt);
  if(!einde&&!aan.stop){const was=Math.ceil(left);left-=dt;const nu=Math.ceil(left);if(nu<was&&nu<=10&&nu>0)klinkt('aftellen',{laatst:nu<=3})}
  const sp=speed(R),e=1-Math.exp(-dt*10);vx+=(ix*sp-vx)*e;vz+=(iz*sp-vz)*e;hx=Math.max(-EDGE,Math.min(EDGE,hx+vx*dt));hz=Math.max(-EDGE,Math.min(EDGE,hz+vz*dt));
  const m=maat(),f=m<9&&lvl<9?Math.min(1,(pts-COST[lvl])/(COST[lvl+1]-COST[lvl]))*.35:0,goal=RAD[m]+(m<9?(RAD[m+1]-RAD[m])*f:0);R+=(goal-R)*(1-Math.exp(-dt*5));
  const trek=aan.magneet>0?R*2.2+3:0;
- for(const o of objs){if(o.s)continue;const dx=hx-o.x,dz=hz-o.z,n=o.t.need,far=Math.max(R+n,trek);if(dx>far||dx<-far||dz>far||dz<-far){if(o.w){o.w=false;o.a=0;place(o)}continue}
+ for(const o of objs){if(o.s)continue;const dx=hx-o.x,dz=hz-o.z,n=o.past,far=Math.max(R+o.t.need,trek);if(dx>far||dx<-far||dz>far||dz<-far){if(o.w){o.w=false;o.a=0;place(o)}continue}
   const d=Math.hypot(dx,dz);
   if(n<=R){if(d<R-n*.4)eat(o);else if(d<trek){const g=Math.min(d,(7+R*2.5)*dt)/d;o.x+=dx*g;o.z+=dz*g;place(o)}}
   else if(d<R+n*.6){o.w=true;o.ux=dz/(d||1);o.uz=-dx/(d||1);o.a=calm?.03:(.03+.03*Math.sin(klok*26))*Math.min(1,R/n*1.4);place(o)}else if(o.w){o.w=false;o.a=0;place(o)}}
@@ -352,7 +365,7 @@ const hot=self.claude?.hot;
 hot?.snapshot?.(()=>mode==='play'||mode==='pause'?{i:L.i,c:objs.length,pts,lvl,left,hx,hz,tel,verlengd,e:objs.flatMap((o,i)=>o.s?[i]:[])}:{});
 const start=d=>{$('laad').hidden=true;if(d&&d.i>=0&&d.i<TOTAAL&&open(d.i)){pre(d.i);if(objs.length===d.c){({pts,lvl,left,hx,hz,tel,verlengd}=d);R=RAD[lvl];for(const i of d.e)gone(objs[i]);mode='pause';hudS='';hud();draw(0);toon('paused')}}else kaart();requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data);
-self.slokop={maakPrent,prent,ALLES,zetGat:(x,z)=>{hx=x;hz=z;vx=vz=0},kleed,zetSkin:id=>{S.skins[id]=1;S.skin=id;kleed()},zetEffect:id=>{S.skins[id]=1;S.effect=id;fxKies()},get deeltjes(){return fxP.length},get kleuren(){return fxI?fxI.instanceColor.count:0},zeven:v=>{zeven=v},Reclame,ontvang,haalOp,pre,begin,step,draw,kaart,gebruik:k=>aan[k]=10,get objs(){return objs},get lev(){return lev},geo,SOORT,naam,get s(){return{mode,pts,lvl,left,klok,R,hx,hz,tel,einde,EDGE,munten:S.munten,avail,dpr,tris:gl.info.render.triangles}},zet:(t)=>left=t};
+self.slokop={groei:r=>{lvl=Math.max(0,RAD.findIndex((x,i)=>i===9||RAD[i+1]>r));pts=COST[lvl]},maakPrent,prent,ALLES,zetGat:(x,z)=>{hx=x;hz=z;vx=vz=0},kleed,zetSkin:id=>{S.skins[id]=1;S.skin=id;kleed()},zetEffect:id=>{S.skins[id]=1;S.effect=id;fxKies()},get deeltjes(){return fxP.length},get kleuren(){return fxI?fxI.instanceColor.count:0},zeven:v=>{zeven=v},Reclame,ontvang,haalOp,pre,begin,step,draw,kaart,gebruik:k=>aan[k]=10,get objs(){return objs},get lev(){return lev},geo,SOORT,naam,get s(){return{mode,pts,lvl,left,klok,R,hx,hz,tel,einde,EDGE,munten:S.munten,avail,dpr,tris:gl.info.render.triangles}},zet:(t)=>left=t};
 };
 vertaalPagina();
 if(T)App.laad().then(o=>{if(App.native)S=o.json?Opslag.lees(o.json,o.toestel):Opslag.lees(bron,o.toestel);boot()});else $('laad').textContent=t('Laden mislukt. Vernieuw de pagina.');

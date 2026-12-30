@@ -10,7 +10,7 @@ A.equal(await p.locator('.knoop:not([disabled])').count(),1);
 {const y=i=>p.evaluate(i=>document.querySelector(`[data-i="${i}"]`).getBoundingClientRect().top,i),[a,b,c]=[await y(0),await y(9),await y(10)];A(a>b&&b>c,'pad loopt omhoog');A(a>60&&a<844,'eerste level in beeld')}
 await p.click('[data-i="0"]');await p.waitForTimeout(500);
 A.equal(await p.locator('#p-k [data-k=groter]').count(),0);await p.click('#p-k [data-k=extra]');await p.click('#p-go');let s=await p.evaluate(()=>slokop.s);A(s.left>60);A.equal((await sv()).kracht.extra,1);
-await p.evaluate(()=>{const g=slokop;let n=0;while(g.s.mode==='play'&&!g.s.einde&&n++<4000){const s=g.s;let b=1e9,t;for(const o of g.objs)if(!o.s&&o.t.need<=s.R){const d=Math.hypot(o.x-s.hx,o.z-s.hz);if(d<b){b=d;t=o}}g.step(1/60,(t.x-s.hx)/b,(t.z-s.hz)/b)}});
+await p.evaluate(()=>{const g=slokop;let n=0;while(g.s.mode==='play'&&!g.s.einde&&n++<4000){const s=g.s;let b=1e9,t;for(const o of g.objs)if(!o.s&&o.past<=s.R){const d=Math.hypot(o.x-s.hx,o.z-s.hz);if(d<b){b=d;t=o}}g.step(1/60,(t.x-s.hx)/b,(t.z-s.hz)/b)}});
 A((await p.evaluate(()=>slokop.s.einde))>0);await p.waitForFunction(()=>slokop.s.mode==='win');s=await sv();console.log('na winst',s.munten,s.ster);
 await p.click('#w-a');A(await p.isDisabled('#adx'));await p.waitForTimeout(3200);await p.click('#adx');A((await sv()).munten>s.munten);
 await p.click('#w-n');A.equal(await m(),'pre');await p.click('#p-go');

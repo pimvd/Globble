@@ -5,7 +5,7 @@ const run=async w=>{const p=await b.newPage({viewport:{width:200,height:300}});p
  await p.addInitScript(()=>{localStorage.setItem('slokop.save','{"test":true}');self.requestAnimationFrame=()=>0});
  await p.goto('file://'+dir+'/index.html');await p.waitForFunction(()=>self.slokop);
  return p.evaluate(([w,W])=>{const g=slokop,out=[];for(let i=w;i<LANDEN.length*PER_LAND;i+=W){g.pre(i);g.begin();g.zet(400);let ix=0,iz=0,n=0;const L=g.lev;
-  while(g.s.mode==='play'&&!g.s.einde&&g.s.left>1){if(n++%8===0){const s=g.s;let bv=0,t;for(const o of g.objs)if(!o.s&&o.t.need<=s.R){const d=Math.hypot(o.x-s.hx,o.z-s.hz),want=(L.doel[o.k]||0)>(s.tel[o.k]||0),v=((o.t.pts||1)*(want?1:.35)+(want?40:0))/(d+2+s.R);if(v>bv){bv=v;t=o}}
+  while(g.s.mode==='play'&&!g.s.einde&&g.s.left>1){if(n++%8===0){const s=g.s;let bv=0,t;for(const o of g.objs)if(!o.s&&o.past<=s.R){const d=Math.hypot(o.x-s.hx,o.z-s.hz),want=(L.doel[o.k]||0)>(s.tel[o.k]||0),v=((o.t.pts||1)*(want?1:.35)+(want?40:0))/(d+2+s.R);if(v>bv){bv=v;t=o}}
     if(t){const d=Math.hypot(t.x-s.hx,t.z-s.hz)||1;ix=(t.x-s.hx)/d;iz=(t.z-s.hz)/d}}g.step(1/40,ix,iz)}
   out.push([i,g.s.einde?+g.s.klok.toFixed(1):null,L.naam,JSON.stringify(L.doel),L.tijd])}return out},[w,WORKERS])};
 const all=(await Promise.all(Array.from({length:WORKERS},(_,w)=>run(w)))).flat().sort((a,b)=>a[0]-b[0]);await b.close();

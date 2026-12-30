@@ -26,7 +26,7 @@
 - `www/spel.js`: stad bouwen, spelregels, schermen, winkel en beeld.
 
 ## Regels bij aanpassen
-- `need` in `SOORT` bepaalt hoe groot het gat moet zijn; modellen worden daar automatisch net onder geschaald.
+- `need` in `SOORT` is de maat van een ding: modellen worden daar automatisch net onder geschaald. Wanneer iets in het gat past, staat in `o.past` (berekend in `geo`): voor langwerpige dingen is dat kleiner, want die duiken met één kant omlaag.
 - Levels of landen veranderd? Draai `npm run tijden`, daarna `npm run check` en `npm test`.
 - Bewaarde voortgang staat onder `slokop.save` (de oude werktitel). Verander die sleutel en de landnamen erin niet zonder omzetting.
 - Muntpakketten staan in `www/app.js` en `AppStore/iap.json`; `scripts/validate_metadata.py` controleert dat ze gelijk zijn.

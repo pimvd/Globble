@@ -1,0 +1,22 @@
+{
+  "klein": {
+    "name": "500 coins",
+    "description": "Coins for power-ups in the game"
+  },
+  "midden": {
+    "name": "1500 coins",
+    "description": "Coins for power-ups in the game"
+  },
+  "groot": {
+    "name": "4000 coins",
+    "description": "Coins for power-ups in the game"
+  },
+  "zonderreclame": {
+    "name": "No Ads",
+    "description": "All rewards without watching videos"
+  },
+  "startpakket": {
+    "name": "Starter Pack",
+    "description": "1000 coins, power-ups and a unique skin"
+  }
+}

@@ -11,6 +11,9 @@
   "marketing_url": "https://vandijkcloud.nl/Globble/",
   "locales": [
     "en-US",
+    "en-GB",
+    "en-AU",
+    "en-CA",
     "nl-NL"
   ]
 }

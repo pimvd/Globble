@@ -10,11 +10,11 @@ const saldo=(S,k)=>Math.max(0,BASIS[k]+som(S,k)+(k==='munten'?Object.values(S.be
 const boek=(S,k,n)=>{const b=S.boek[S.toestel]=S.boek[S.toestel]||{},r=b[k]=b[k]||[0,0];r[n>0?0:1]+=Math.abs(n)};
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 // maakt van alles wat ooit bewaard is (ook de eerste versie, en kapotte gegevens) een geldige voortgang
-const lees=(o,toestel)=>{o=obj(o);const S={v:2,toestel:toestel||o.toestel||Math.random().toString(36).slice(2,12),ster:{},boek:{},betaald:{},cadeau:{n:0,dag:''},gratis:{n:0,dag:''},skins:{},skin:'klassiek',effect:'fx-geen',test:!!o.test,geluid:o.geluid!==false};
+const lees=(o,toestel)=>{o=obj(o);const S={v:2,toestel:toestel||o.toestel||Math.random().toString(36).slice(2,12),ster:{},boek:{},betaald:{},cadeau:{n:0,dag:''},gratis:{n:0,dag:''},skins:{},skin:'klassiek',effect:'fx-geen',klank:'snd-klassiek',test:!!o.test,geluid:o.geluid!==false};
  for(const[k,n]of Object.entries(obj(o.ster)))if(getal(n))S.ster[k]=Math.min(3,getal(n));
  if(o.v===2){for(const[d,b]of Object.entries(obj(o.boek))){S.boek[d]={};for(const k in BASIS)if(Array.isArray(b?.[k]))S.boek[d][k]=[getal(b[k][0]),getal(b[k][1])]}for(const[x,n]of Object.entries(obj(o.betaald)))S.betaald[x]=getal(n)}
  else{for(const k in BASIS){const n=k==='munten'?o.munten:obj(o.kracht)[k];if(Number.isFinite(n)&&n!==BASIS[k])boek(S,k,Math.max(0,Math.floor(n))-BASIS[k])}if(Array.isArray(o.betaald))for(const x of o.betaald)S.betaald[x]=0}
- for(const[k,n]of Object.entries(obj(o.skins)))if(n)S.skins[k]=1;if(typeof o.skin==='string'&&(S.skins[o.skin]||/^land-/.test(o.skin)))S.skin=o.skin;if(typeof o.effect==='string'&&S.skins[o.effect])S.effect=o.effect;
+ for(const[k,n]of Object.entries(obj(o.skins)))if(n)S.skins[k]=1;if(typeof o.skin==='string'&&(S.skins[o.skin]||/^land-/.test(o.skin)))S.skin=o.skin;if(typeof o.effect==='string'&&S.skins[o.effect])S.effect=o.effect;if(typeof o.klank==='string'&&S.skins[o.klank])S.klank=o.klank;
  {const g=obj(o.gratis);S.gratis={n:getal(g.n),dag:String(g.dag||'')}}
  {const c=obj(o.cadeau);S.cadeau={n:getal(c.n),dag:/^\d{4}-\d\d-\d\d$/.test(c.dag)?c.dag:''}}
  Object.defineProperty(S,'munten',{get:()=>saldo(S,'munten')});Object.defineProperty(S,'kracht',{get:()=>Object.fromEntries(KRACHTEN.map(k=>[k,saldo(S,k)]))});return S};

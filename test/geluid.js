@@ -1,0 +1,12 @@
+// Speelt elk geluid af in een offline AudioContext en meet het: hoorbaar, niet te hard, en netjes als er veel tegelijk gebeurt.
+const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),A=require('assert');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});try{const p=await b.newPage();await p.goto('about:blank');await p.addScriptTag({content:fs.readFileSync(path.join(__dirname,'../www/geluid.js'),'utf8')+';self.Geluid=Geluid;self.KLANKEN=KLANKEN'});
+ const uit=await p.evaluate(async()=>{const meet=async(naam,f,duur=3.5)=>{const c=new OfflineAudioContext(1,44100*duur,44100),g=Geluid.maak(c);f(g,c);const a=(await c.startRendering()).getChannelData(0);let piek=0,som=0,laatst=0,over=0;for(let i=0;i<a.length;i++){const v=Math.abs(a[i]);if(v>piek)piek=v;if(v>=1)over++;if(v>.003)laatst=i;som+=v*v}const n=Math.max(1,laatst);let s2=0;for(let i=0;i<n;i++)s2+=a[i]*a[i];return[naam,+piek.toFixed(3),+Math.sqrt(s2/n).toFixed(3),+(laatst/44100).toFixed(2),over,a.some(Number.isNaN)]};
+  const l=[],voor=Geluid.maak(new OfflineAudioContext(1,100,44100));
+  for(const n of voor.namen)if(!['slok','bij'].includes(n))l.push(await meet(n,g=>g.speel(n,{n:3})));for(const k of voor.pakketten)for(const n of[.35,1.8,5])l.push(await meet('slok '+k+' '+n,g=>g.speel('slok',{n,pakket:k,h:1})));for(const n of voor.bij)l.push(await meet('bij '+n,g=>g.speel('bij',{naam:n})));
+  // twee seconden lang elke 40 ms iets groots opslokken
+  for(const k of voor.pakketten)l.push(await meet('druk '+k,(g,c)=>{for(let i=0;i<50;i++)c.suspend(.01+i*.04).then(()=>{g.speel('slok',{n:[.35,2,5][i%3],pakket:k,h:1.4});if(i%9===0)g.speel('bij',{naam:'boot'});c.resume()})},4));
+  let meest=0;await meet('teller',(g,c)=>{for(let i=0;i<100;i++)c.suspend(.01+i*.02).then(()=>{g.speel('slok',{n:5,pakket:'klassiek'});meest=Math.max(meest,g.bezig);c.resume()})});return{l,meest,max:Geluid.MAX,klank:KLANKEN.map(k=>k.klank),pakketten:voor.pakketten}});
+ if(process.argv.includes('-v'))for(const r of uit.l)console.log(r.slice(0,4).join('  '));
+ for(const[n,piek,,duur,over,nan]of uit.l){A(!nan,n);A(piek>(n==='knop'?.02:.05),n+' is niet te horen: '+piek);A(piek<1&&!over,n+' vervormt: '+piek);A(duur<3.6||n.startsWith('druk'),n+' duurt te lang: '+duur)}
+ A(uit.meest<=uit.max);A.deepEqual(uit.klank,uit.pakketten);console.log('geluid ok: '+uit.l.length+' geluiden, hardste '+Math.max(...uit.l.map(r=>r[1])))}finally{await b.close()}})();

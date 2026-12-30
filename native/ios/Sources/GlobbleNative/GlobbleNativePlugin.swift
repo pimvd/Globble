@@ -2,6 +2,7 @@ import Capacitor
 import Foundation
 import StoreKit
 import UIKit
+import WebKit
 
 /// De brug tussen het spel (JavaScript) en iOS. Het spel roept deze methodes aan
 /// met `Capacitor.nativePromise('GlobbleNative', ...)`, zie `www/app.js`.
@@ -46,7 +47,16 @@ public class GlobbleNativePlugin: CAPPlugin, CAPBridgedPlugin {
         // Alleen voor de bouwtest: voert na het opstarten een stukje spel uit in de simulator.
         if let demo = ProcessInfo.processInfo.environment["GLOBBLE_DEMO"] {
             DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in
-                self?.bridge?.webView?.evaluateJavaScript(demo)
+                // Het antwoord komt in Documents/demo.txt, waar de bouwtest het uitleest.
+                self?.bridge?.webView?.callAsyncJavaScript(demo, arguments: [:], in: nil, in: .page) { resultaat in
+                    let tekst: String
+                    switch resultaat {
+                    case .success(let waarde): tekst = String(describing: waarde)
+                    case .failure(let fout): tekst = "FOUT \(fout)"
+                    }
+                    let map = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+                    try? tekst.write(to: map.appendingPathComponent("demo.txt"), atomically: true, encoding: .utf8)
+                }
             }
         }
         #endif

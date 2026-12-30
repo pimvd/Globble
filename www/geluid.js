@@ -44,16 +44,16 @@ const maak=ac=>{
   ontgrendel(){toon({f:[180,240],d:.05,v:.2,s:'square',fl:['lowpass',900]});rij([587,880,1175],.08,{d:.4,v:.12,w:.09,s:'triangle'})},
   knop:()=>toon({f:[620,480],d:.045,v:.07,s:'triangle'})};
  function munten(w){[0,.07,.15].forEach(x=>{toon({f:1976,d:.05,v:.05,w:w+x,s:'square',fl:['lowpass',5000]});toon({f:2637,d:.16,v:.05,w:w+x+.04,s:'square',fl:['lowpass',5000]})})}
- return{speel:(naam,o={})=>S[naam]&&S[naam](o),namen:Object.keys(S),pakketten:Object.keys(SLOK),bij:Object.keys(BIJ),get bezig(){return bezig}}};
+ return{speel:(naam,o={})=>S[naam]&&S[naam](o),namen:Object.keys(S),pakketten:Object.keys(SLOK),bij:Object.keys(BIJ),get bezig(){return bezig},eind}};
 
-let ac=null,g=null,aan=()=>true,reeks=0,vorige=0,bijT=0;
+let ac=null,g=null,fout='',aan=()=>true,reeks=0,vorige=0,bijT=0;
 // 'ambient': muziek van de speler loopt door en de stille modus van de iPhone wordt gerespecteerd
-const wek=()=>{try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}try{if(!ac){ac=new(self.AudioContext||self.webkitAudioContext)();g=maak(ac)}if(ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})}catch(e){}};
-const speel=(naam,o)=>{if(g&&aan()&&ac.state==='running')try{g.speel(naam,o)}catch(e){}};
+const wek=()=>{try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}try{if(!ac){ac=new(self.AudioContext||self.webkitAudioContext)();g=maak(ac)}if(ac.state!=='running'&&!document.hidden)ac.resume().catch(e=>{fout='hervatten: '+e})}catch(e){fout='starten: '+e}};
+const speel=(naam,o)=>{if(g&&aan()&&ac.state==='running')try{g.speel(naam,o)}catch(e){fout=naam+': '+e}};
 // alleen echte aanrakingen mogen op iOS geluid starten; pointerdown telt daar niet
 if(self.document){for(const e of['touchend','click','keydown'])document.addEventListener(e,wek,{capture:true,passive:true});document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend().catch(()=>{}):ac.resume().catch(()=>{})});
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled)speel('knop')},true)}
-return{maak,MAX,wek,speel,zet:f=>aan=f,
+return{maak,MAX,wek,speel,get toestand(){return{staat:ac&&ac.state,tijd:ac&&ac.currentTime,klaar:!!g,sessie:navigator.audioSession&&navigator.audioSession.type,fout}},zet:f=>aan=f,
  slok(n,naam,pakket){const nu=performance.now();if(nu-vorige<38)return;reeks=nu-vorige<450?Math.min(reeks+1,14):0;vorige=nu;speel('slok',{n,pakket,h:Math.pow(1.045,reeks)});if(naam&&g&&g.bij.includes(naam)&&nu-bijT>1100){bijT=nu;speel('bij',{naam})}}}})();
 
 // Geluidspakketten voor het slokken; te koop met munten. Zelfde opbouw als skins.

@@ -194,6 +194,8 @@ class Sync:
             current = self.api.request("GET", f"/v2/inAppPurchases/{iap}/appStoreReviewScreenshot")["data"]
             if current and current.get("attributes", {}).get("sourceFileChecksum") == checksum:
                 return
+            if current:  # Apple keeps one per purchase, so the old one has to go first
+                self.api.request("DELETE", f"/v1/inAppPurchaseAppStoreReviewScreenshots/{current['id']}")
         except NotFound:
             pass
         self.log(f"Uploading review screenshot {path.name}")

@@ -18,7 +18,7 @@ const t0=await p.evaluate(()=>slokop.s.left);await p.click('#k-stop');const a=aw
 await p.click('#k-reus');await p.waitForTimeout(1200);A((await p.evaluate(()=>slokop.s.R))>1);await p.click('#k-magneet');await p.mouse.move(200,600);await p.mouse.down();await p.mouse.move(200,540,{steps:3});await p.waitForTimeout(2500);await p.mouse.up();console.log('magneet',await p.evaluate(()=>slokop.s.tel));
 if(await m()==='play'){await p.click('#pau');A.equal(await m(),'pause');await p.click('#paused [data-opnieuw]')}else await p.click('#win [data-opnieuw]');
 await p.click('#p-go');await p.evaluate(()=>slokop.zet(.05));await p.waitForTimeout(700);A.equal(await m(),'lose');
-const mu=(await sv()).munten;await p.click('#l-k');A.equal(await m(),'play');A.equal((await sv()).munten,mu-30);await p.evaluate(()=>slokop.zet(.05));await p.waitForTimeout(600);A(await p.isHidden('#l-x'));
+const mu=(await sv()).munten;A.equal(await p.textContent('#saldo'),String(mu));A((await p.textContent('#l-m')).includes(mu));await p.click('#l-k');A(await p.isHidden('#saldo'));A.equal(await m(),'play');A.equal((await sv()).munten,mu-30);await p.evaluate(()=>slokop.zet(.05));await p.waitForTimeout(600);A(await p.isHidden('#l-x'));
 await p.click('#lose [data-kaart]');A.equal(await p.locator('.knoop:not([disabled])').count(),2);
 A.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.knoop .ster .v path')).stroke),'rgb(168, 106, 0)','sterren op de kaart');
 await p.click('#winkel');const q=(await sv()).munten;await p.locator('#s-l button:not([disabled])').first().click();A((await sv()).munten<q);await p.click('#s-x');

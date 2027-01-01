@@ -6,7 +6,7 @@ PURPOSE AND AUDIENCE
 Globble is a casual 3D game. The player moves a hole through a city and swallows objects. The hole grows, so larger objects fit, up to a famous landmark. There are 190 levels in 19 countries. It is for casual players who want short, relaxing sessions with one thumb. Its value is that ads are never forced: every ad is an optional rewarded video, and all levels can be completed without paying or watching ads. The app is not in the Kids category.
 
 HOW TO USE THE APP
-No login, setup or sample files are needed. Tap the orange Play button on the map and drag to move the hole. Swallow the items shown at the top before time runs out. Completing a level unlocks the next one. Power-ups are at the bottom of the screen during a level. Shop and settings are at the top right of the map. The game works offline; optional videos, purchases and iCloud sync need internet.
+No login, setup or sample files are needed. Tap the orange Play button on the map and drag to move the hole. Swallow the items shown at the top before time runs out. Completing a level unlocks the next one. Each country also has a Grand Tour (one long round, unlocked by level 10) and Zen (no clock, unlocked by level 5). Power-ups are at the bottom of the screen during a level. Shop and settings are at the top right of the map. The game works offline; optional videos, purchases and iCloud sync need internet.
 
 EXTERNAL SERVICES
 - Google AdMob: optional rewarded videos (non-personalized ads requested)
@@ -24,5 +24,5 @@ The app is not in a regulated industry. The 3D models were made for this game. F
 IN-APP PURCHASES (Shop > Coins)
 - 500, 1500 and 4000 coins (consumable): in-game currency for power-ups and cosmetic items
 - Starter Pack (non-consumable): 1000 coins, 3 of each power-up and the Diamond skin
-- No Ads (non-consumable): gives all rewards without watching videos
+- Skip All Videos, called No Ads in version 1.0 (non-consumable): gives all rewards without watching videos
 "Restore purchases" is at the bottom of the shop. Coins can also be earned by playing.

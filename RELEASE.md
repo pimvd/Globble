@@ -54,5 +54,5 @@ Pas `MARKETING_VERSION` (twee keer) aan in `ios/App/App.xcodeproj/project.pbxpro
 ## Klaarzetten voor versie 1.1
 
 - Controleer na het uitbrengen of de App Store alle zeven talen toont; 1.0 toonde alleen Nederlands omdat de taalmappen (`*.lproj`) ontbraken.
-- De aankoop `zonderreclame` heet in het spel nu "Alles zonder filmpjes" / "Skip all videos". Pas `AppStore/iap/*.json`, de winkelteksten en `AppStore/review_notes.md` dan ook aan.
+- De aankoop `zonderreclame` heet in het spel "Alles zonder filmpjes", maar bij Apple nog "Zonder reclame" / "No Ads": namen van aankopen die live staan zijn via de API niet te wijzigen (409, ACTIVE).
 - Nieuwe screenshots en teksten over de Grand Tour en Zen; `release_notes` in alle talen.

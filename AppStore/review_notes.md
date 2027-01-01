@@ -24,5 +24,5 @@ The app is not in a regulated industry. The 3D models were made for this game. F
 IN-APP PURCHASES (Shop > Coins)
 - 500, 1500 and 4000 coins (consumable): in-game currency for power-ups and cosmetic items
 - Starter Pack (non-consumable): 1000 coins, 3 of each power-up and the Diamond skin
-- Skip All Videos, called No Ads in version 1.0 (non-consumable): gives all rewards without watching videos
+- No Ads, shown in the shop as Skip All Videos (non-consumable): gives all rewards without watching videos
 "Restore purchases" is at the bottom of the shop. Coins can also be earned by playing.

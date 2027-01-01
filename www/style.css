@@ -129,3 +129,5 @@ h1,h2{font:400 40px/1.05 "Titan One",Nunito,sans-serif;margin:0}
 #t-munt{display:flex;flex-direction:column}#t-munt.kort #s-t{order:-2}#t-munt.kort .blok{order:-1}
 #i-test{width:100%;background:#e6eaf6;margin:10px 0 4px}
 #s-z span i.punt{position:relative;padding-left:21px;margin-top:4px}#s-z span i.punt::before{content:"";position:absolute;left:4px;top:3px;width:5px;height:10px;border:solid #ffd34d;border-width:0 3px 3px 0;transform:rotate(45deg)}#s-z span i:last-child{margin-top:8px}
+/* houdt de knoppen van Grand Tour en Zen onder de winkel en andere kaarten */
+#landen{isolation:isolate}

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Globble</title>
-<meta name="description" content="Start as a tiny hole and swallow the whole world. 19 countries, 190 levels. Play it in your browser.">
+<title>Globble: Hole World Tour</title>
+<meta name="description" content="Start as a tiny hole and swallow the whole world. 19 countries, 190 levels, no forced ads. Free for iPhone and iPad, or play in your browser.">
 <meta property="og:title" content="Globble"><meta property="og:description" content="Start as a tiny hole and swallow the whole world."><meta property="og:image" content="https://vandijkcloud.nl/Globble/icon.png">
-<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-itunes-app" content="app-id=6854047146"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <script>if((navigator.language||'').toLowerCase().startsWith('nl'))document.documentElement.lang='nl'</script>
 <style>
 @font-face{font-family:Nunito;font-weight:700;src:url(spelen/fonts/nunito-latin-700-normal.woff2) format("woff2")}
@@ -14,7 +14,7 @@ main{max-width:1000px;margin:auto;padding:32px 20px;text-align:center}
 .icon{width:min(300px,72vw);display:block;margin:auto}
 h1,h2{font:400 clamp(48px,12vw,84px)/1.05 "Titan One",Nunito,sans-serif;margin:0}h2{font-size:clamp(28px,6vw,40px)}
 p{max-width:34em;margin:14px auto 24px}
-.go{display:inline-block;background:#ff6a13;color:#1c0d02;text-decoration:none;font-size:22px;padding:16px 36px;border-radius:16px}a:focus-visible{outline:3px solid #17357a;outline-offset:3px}
+.go{display:inline-block;background:#ff6a13;color:#1c0d02;text-decoration:none;font-size:22px;padding:16px 36px;border-radius:16px}.knoppen{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.go.web{background:#fff8ea;color:#17357a}a:focus-visible{outline:3px solid #17357a;outline-offset:3px}
 .shots{display:flex;gap:16px;overflow-x:auto;padding:24px 20px;background:#17357a;scroll-snap-type:x mandatory}
 .shots img{width:230px;flex:none;border-radius:22px;scroll-snap-align:center;display:block}.shots img:first-child{margin-left:auto}.shots img:last-child{margin-right:auto}
 footer{padding:20px;text-align:center}footer a{color:#17357a;display:inline-block;padding:10px 12px}
@@ -22,11 +22,11 @@ footer{padding:20px;text-align:center}footer a{color:#17357a;display:inline-bloc
 <main><img class="icon" src="icon.png" alt=""><h1>Globble</h1>
 <p lang="en">You are a tiny hole in the street. Swallow a tulip, then a bicycle, then a whole house, until you are big enough for the Eiffel Tower.</p>
 <p lang="nl">Je bent een klein gaatje in de straat. Slok een tulp op, dan een fiets, dan een heel huis, en word groot genoeg voor de Eiffeltoren.</p>
-<a class="go" href="spelen/"><span lang="en">Play in your browser</span><span lang="nl">Speel in je browser</span></a></main>
+<div class="knoppen"><a class="go" href="https://apps.apple.com/app/id6854047146"><span lang="en">Download on the App Store</span><span lang="nl">Download in de App Store</span></a><a class="go web" href="spelen/"><span lang="en">Play in your browser</span><span lang="nl">Speel in je browser</span></a></div></main>
 <div class="shots" id="shots" tabindex="0" role="region" aria-label="Screenshots"></div>
 <main><h2><span lang="en">19 countries, 190 levels</span><span lang="nl">19 landen, 190 levels</span></h2>
-<p lang="en">Every country has its own houses, objects and famous landmark. Never an ad while you play. The iPhone and iPad app is on its way.</p>
-<p lang="nl">Elk land heeft zijn eigen huizen, voorwerpen en beroemde bouwwerk. Nooit reclame tijdens het spelen. De app voor iPhone en iPad komt eraan.</p></main>
+<p lang="en">Every country has its own houses, objects and famous landmark. Never a forced ad. Free for iPhone and iPad, in seven languages.</p>
+<p lang="nl">Elk land heeft zijn eigen huizen, voorwerpen en beroemde bouwwerk. Nooit verplichte reclame. Gratis voor iPhone en iPad, in zeven talen.</p></main>
 <footer><a href="privacy.html">Privacy</a><a href="support.html">Support</a><a href="mailto:pim@vandijkcloud.nl">Contact</a></footer>
 <script>document.getElementById('shots').innerHTML=['1-slok','2-reclame','3-wereld','4-offline','5-skins'].map(n=>`<img loading="lazy" alt="" width="1320" height="2868" style="height:auto" src="screenshots/${document.documentElement.lang}/iphone-${n}.png">`).join('')</script>
 </body></html>

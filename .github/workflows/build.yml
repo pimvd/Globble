@@ -61,3 +61,8 @@ jobs:
           set -o pipefail
           xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath build/app.xcarchive CODE_SIGNING_ALLOWED=NO | tail -5
+          # De App Store leest de talen uit deze mappen.
+          for l in nl en de fr es it pt-BR; do
+            [ -f "build/app.xcarchive/Products/Applications/App.app/$l.lproj/InfoPlist.strings" ] || { echo "::error::$l.lproj is missing from the app"; exit 1; }
+          done
+          echo "TALEN ok"

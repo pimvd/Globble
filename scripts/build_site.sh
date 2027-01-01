@@ -19,5 +19,8 @@ def mark(match):
     return f'{match[1]}{match[2]}?v={digest}"'
 html, count = re.subn(r'((?:src|href)=")([\w./-]+\.(?:js|css))"', mark, page.read_text(encoding="utf-8"))
 assert count >= 10, f"only {count} files marked"
+# Safari toont hiermee bovenaan een balk naar de app. Alleen op de website, niet in de app zelf.
+assert html.count("</title>") == 1
+html = html.replace("</title>", '</title><meta name="apple-itunes-app" content="app-id=6854047146">')
 page.write_text(html, encoding="utf-8")
 PY

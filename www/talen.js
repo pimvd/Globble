@@ -103,10 +103,14 @@ Ruimte|Weltraum|Espace|Espacio|Spazio|Espaço
 Koningskroon|Krone|Couronne|Corona|Corona|Coroa
 Draak|Drache|Dragon|Dragón|Drago|Dragão
 Wereldreiziger|Weltreise|Globe-trotter|Trotamundos|Giramondo|Volta ao mundo
-Zonder reclame|Ohne Werbung|Sans pub|Sin anuncios|Senza pubblicità|Sem anúncios
+Alles zonder filmpjes|Alles ohne Videos|Tout sans vidéos|Todo sin vídeos|Tutto senza video|Tudo sem vídeos
+Dubbele munten na elk level|Doppelte Münzen nach jedem Level|Pièces doublées après chaque niveau|Monedas dobles tras cada nivel|Monete doppie dopo ogni livello|Moedas em dobro após cada nível
+Gratis 20 seconden doorspelen|Gratis 20 Sekunden weiterspielen|20 secondes de plus, gratuites|20 segundos más gratis|20 secondi in più gratis|Mais 20 segundos grátis
+Elke dag een dubbel cadeau|Jeden Tag ein doppeltes Geschenk|Un cadeau double chaque jour|Regalo doble cada día|Un regalo doppio ogni giorno|Presente em dobro todo dia
+Tot 200 gratis munten per dag|Bis zu 200 Gratis-Münzen pro Tag|Jusqu'à 200 pièces gratuites par jour|Hasta 200 monedas gratis al día|Fino a 200 monete gratis al giorno|Até 200 moedas grátis por dia
+Eén keer betalen, voor altijd.|Einmal zahlen, für immer.|Un seul achat, pour toujours.|Un solo pago, para siempre.|Paghi una volta, per sempre.|Pague uma vez, para sempre.
 Of speel het vrij met {0}|Oder freischalten mit {0}|Ou débloque avec {0}|O desbloquéalo con {0}|O sblocca con {0}|Ou desbloqueie com {0}
-Alle beloningen meteen, zonder filmpje|Alle Belohnungen sofort, ohne Video|Toutes les récompenses, sans vidéo|Todas las recompensas, sin vídeos|Tutti i premi subito, senza video|Todas as recompensas, sem vídeos
-Zonder reclame staat aan. Bedankt!|Ohne Werbung ist aktiv. Danke!|Sans pub est activé. Merci !|Sin anuncios está activado. ¡Gracias!|Senza pubblicità è attivo. Grazie!|Sem anúncios está ativado. Obrigado!
+Alles zonder filmpjes staat aan. Bedankt!|Alles ohne Videos ist aktiv. Danke!|Tout sans vidéos est activé. Merci !|Todo sin vídeos está activado. ¡Gracias!|Tutto senza video è attivo. Grazie!|Tudo sem vídeos está ativado. Obrigado!
 Aankopen herstellen|Käufe wiederherstellen|Restaurer les achats|Restaurar compras|Ripristina acquisti|Restaurar compras
 Er is geen eerdere aankoop gevonden.|Kein früherer Kauf gefunden.|Aucun achat précédent trouvé.|No se encontró ninguna compra anterior.|Nessun acquisto precedente trovato.|Nenhuma compra anterior encontrada.
 Herstellen is niet gelukt.|Wiederherstellen fehlgeschlagen.|La restauration a échoué.|No se pudo restaurar.|Ripristino non riuscito.|Não foi possível restaurar.
